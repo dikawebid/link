@@ -72,6 +72,20 @@ Pengaman form:
 Untuk lapisan tambahan, kamu bisa memasang Cloudflare Access (gratis sampai 50 pengguna) di depan Worker,
 supaya form hanya terbuka setelah login email.
 
+## Penghitung baca (opsional)
+
+Worker juga bisa menghitung berapa kali halaman review dibaca, untuk urutan "Paling banyak dibaca" di halaman depan:
+`POST /hit/<slug>` dari halaman review dan `GET /views` (JSON) untuk halaman depan. Hitungan disimpan di KV `VIEWS`.
+
+```bash
+npx wrangler kv namespace create VIEWS   # salin id-nya ke blok [[kv_namespaces]] di wrangler.toml
+npx wrangler deploy
+```
+
+Lalu isi `[params.views] endpoint` di `site/hugo.toml` dengan alamat Worker. Tanpa binding `VIEWS`, kedua alamat itu menjawab 404.
+Satu pengunjung dihitung sekali per review per hari (hash di cache Cloudflare, bukan IP), bot tidak dihitung,
+dan hanya asal `SITE_URL` (atau `VIEWS_ALLOWED_ORIGINS`) yang diterima.
+
 ## Pemakaian bot
 
 - `https://github.com/Cosmo/pectin` : tulis review (boleh juga link GitLab, Codeberg atau halaman web)

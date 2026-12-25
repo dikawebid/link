@@ -13,6 +13,8 @@ SITE_URL = "https://dika.web.id/link/"
 SITE_NAME = "Repo Review"
 # Opsional: chat id Telegram yang juga dikabari untuk kiriman dari form
 FORM_NOTIFY_CHAT_ID = ""
+# Opsional: asal situs yang boleh mengirim hitungan baca, pisahkan koma. Kosong = asal SITE_URL (http dan https).
+VIEWS_ALLOWED_ORIGINS = ""
 
 # Batas percobaan form: 5 kiriman per menit per IP (Cloudflare Rate Limiting, gratis).
 # Kalau blok ini ditolak wrangler versimu, hapus saja: Worker memakai batas cadangan di memori.
@@ -29,3 +31,10 @@ namespace_id = "1001"
 #   npx wrangler secret put FORM_PASSWORD             (form web)
 #   npx wrangler secret put TELEGRAM_WEBHOOK_SECRET   (bot Telegram)
 #   npx wrangler secret put ALLOWED_CHAT_IDS          (bot Telegram)
+
+# Penghitung baca (opsional, untuk urutan "Paling banyak dibaca" di halaman depan).
+# Buat namespace sekali: npx wrangler kv namespace create VIEWS
+# lalu hapus tanda # di tiga baris berikut dan isi id dari perintah tadi, kemudian npx wrangler deploy.
+# [[kv_namespaces]]
+# binding = "VIEWS"
+# id = "isi-id-namespace-di-sini"

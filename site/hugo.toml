@@ -20,6 +20,12 @@ enableRobotsTXT = true
     categoryId = ""
     lang = "id"
 
+  # Penghitung baca: alamat Cloudflare Worker (telegram-worker), mis. "https://repo-review-telegram.<akun>.workers.dev".
+  # Kosong = halaman review tidak mengirim hitungan dan pilihan "Paling banyak dibaca" tidak tampil.
+  # Worker-nya perlu KV VIEWS (lihat docs/PANDUAN.md bagian 8b).
+  [params.views]
+    endpoint = ""
+
 [taxonomies]
   category = "categories"
   tag = "tags"

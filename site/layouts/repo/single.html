@@ -126,4 +126,13 @@
   {{ end }}
 </aside>
 </div>
+{{ with site.Params.views.endpoint }}
+{{/* Hitung satu kali baca (lihat telegram-worker/src/views.js). Tidak ada cookie dan tidak ada data pribadi yang dikirim. */}}
+<script>
+(function () {
+  var u = {{ . }}.replace(/\/+$/, "") + "/hit/" + encodeURIComponent({{ $.File.ContentBaseName }});
+  try { if (navigator.sendBeacon) navigator.sendBeacon(u); else fetch(u, { method: "POST", keepalive: true, mode: "no-cors" }); } catch (e) {}
+})();
+</script>
+{{ end }}
 {{ end }}

@@ -51,6 +51,12 @@ Isi review (teks AI) tidak ditulis ulang otomatis; pakai `gen -force` atau `/for
 GitHub mematikan workflow terjadwal di repo publik yang 60 hari tidak ada aktivitas. Commit dari cek harian biasanya
 cukup menjaganya tetap aktif; kalau berhenti, aktifkan lagi di tab Actions.
 
+### Urutan katalog dan penghitung baca
+
+Halaman depan punya pilihan urutan (terbaru diulas, stars terbanyak, baru diupdate, paling banyak dibaca) dan filter kategori.
+"Paling banyak dibaca" memakai penghitung di Cloudflare Worker (`telegram-worker/src/views.js`, KV `VIEWS`) dan baru tampil
+kalau `[params.views] endpoint` di `site/hugo.toml` diisi alamat Worker. Cara pasang ada di `docs/PANDUAN.md` bagian 8b.
+
 ### Arsip review (admin)
 
 Lewat bot Telegram:

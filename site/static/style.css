@@ -88,3 +88,9 @@ a.chip{color:var(--fg);text-decoration:none}
 .history time{font-weight:600;font-size:14px}
 .history ul{margin:4px 0 0;padding-left:18px;font-size:14px}
 .comments{min-height:120px}
+[hidden]{display:none!important}
+.cat-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:28px 0 12px}
+.cat-head .h2{margin:0}
+.sortbar{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--muted)}
+.sortbar label{display:flex;align-items:center;gap:6px}
+.sortbar select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px}

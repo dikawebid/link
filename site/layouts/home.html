@@ -4,10 +4,86 @@
   <p class="lead">{{ site.Params.description }}</p>
 </section>
 {{ $repos := where site.RegularPages "Section" "repo" }}
+{{ $endpoint := site.Params.views.endpoint | default "" }}
 {{ with site.Taxonomies.categories }}
 <div class="tags">{{ range .ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a>{{ end }}</div>
 {{ end }}
-<h2 class="h2">Katalog</h2>
+<div class="cat-head">
+  <h2 class="h2">Katalog</h2>
+  {{ if gt (len $repos) 1 }}
+  {{/* Tanpa JavaScript, urutan bawaan (terbaru diulas) tetap tampil dan bar ini tersembunyi. */}}
+  <div class="sortbar" id="sortbar" hidden>
+    <label>Urutkan
+      <select id="sort">
+        <option value="baru">Terbaru diulas</option>
+        <option value="stars">Stars terbanyak</option>
+        {{ if $endpoint }}<option value="dibaca">Paling banyak dibaca</option>{{ end }}
+        <option value="update">Baru diupdate</option>
+      </select>
+    </label>
+    {{ with site.Taxonomies.categories }}
+    <label>Kategori
+      <select id="cat">
+        <option value="">Semua</option>
+        {{ range .ByCount }}<option value="{{ path.Base .Page.RelPermalink }}">{{ .Page.Title }}</option>{{ end }}
+      </select>
+    </label>
+    {{ end }}
+  </div>
+  {{ end }}
+</div>
 {{ if not $repos }}<p class="muted">Belum ada review. Tambahkan dengan <code>repo-review gen &lt;link-repo&gt;</code>.</p>{{ end }}
-<div class="grid">{{ range $repos.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+<div class="grid" id="katalog">{{ range $repos.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+{{ if gt (len $repos) 1 }}
+<script>
+(function () {
+  var bar = document.getElementById("sortbar"), grid = document.getElementById("katalog");
+  if (!bar || !grid) return;
+  var sort = document.getElementById("sort"), cat = document.getElementById("cat");
+  var cards = [].slice.call(grid.querySelectorAll(".card")), views = {};
+  var endpoint = {{ $endpoint }};
+  function num(c, k) { var n = parseFloat(c.getAttribute("data-" + k)); return isNaN(n) ? 0 : n; }
+  function has(sel, v) { return [].some.call(sel.options, function (o) { return o.value === v; }); }
+  function apply() {
+    var s = sort.value, k = cat ? cat.value : "";
+    var list = cards.slice();
+    if (s !== "baru") list.sort(function (a, b) {
+      var d = s === "stars" ? num(b, "stars") - num(a, "stars")
+        : s === "update" ? num(b, "pushed") - num(a, "pushed")
+        : (views[b.getAttribute("data-slug")] || 0) - (views[a.getAttribute("data-slug")] || 0);
+      return d || cards.indexOf(a) - cards.indexOf(b);
+    });
+    list.forEach(function (c) { c.hidden = !!k && c.getAttribute("data-cat") !== k; grid.appendChild(c); });
+    var q = new URLSearchParams(location.search);
+    if (s === "baru") q.delete("urut"); else q.set("urut", s);
+    if (k) q.set("kategori", k); else q.delete("kategori");
+    var qs = q.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+  }
+  var q = new URLSearchParams(location.search);
+  if (q.get("urut") && has(sort, q.get("urut"))) sort.value = q.get("urut");
+  if (cat && q.get("kategori") && has(cat, q.get("kategori"))) cat.value = q.get("kategori");
+  sort.addEventListener("change", apply);
+  if (cat) cat.addEventListener("change", apply);
+  bar.hidden = false;
+  apply();
+  if (!endpoint) return;
+  fetch(endpoint.replace(/\/+$/, "") + "/views").then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (d) {
+    views = (d && d.views) || {};
+    cards.forEach(function (c) {
+      var n = views[c.getAttribute("data-slug")] || 0, el = c.querySelector(".views");
+      if (el && n > 0) { el.textContent = " · " + n.toLocaleString("id-ID") + "x dibaca"; el.hidden = false; }
+    });
+    if (sort.value === "dibaca") apply();
+  }).catch(function () {
+    // Penghitung tidak bisa dihubungi: sembunyikan pilihan "Paling banyak dibaca".
+    var o = sort.querySelector('option[value="dibaca"]');
+    if (o) { if (sort.value === "dibaca") sort.value = "baru"; o.remove(); apply(); }
+  });
+})();
+</script>
+{{ end }}
 {{ end }}

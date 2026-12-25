@@ -190,6 +190,49 @@ help - Bantuan
 
 Selama `repoId` atau `categoryId` kosong, kolom komentar tidak tampil.
 
+## 8b. Urutan katalog dan penghitung baca
+
+Di halaman depan, di samping judul **Katalog**, ada pilihan **Urutkan** dan **Kategori**:
+
+- **Terbaru diulas** (bawaan), **Stars terbanyak** dan **Baru diupdate** langsung jalan, tanpa pengaturan.
+- **Paling banyak dibaca** baru muncul setelah penghitung baca dipasang (langkah di bawah).
+- Pilihan tersimpan di alamat halaman, mis. `https://dika.web.id/link/?urut=stars&kategori=media`, jadi bisa dibagikan.
+- Tanpa JavaScript, katalog tetap tampil dengan urutan bawaan.
+
+### Pasang penghitung baca
+
+Penghitung ini berjalan di Cloudflare Worker yang sama dengan bot (bagian 6), memakai Workers KV gratis.
+
+1. Buat tempat penyimpanan hitungan:
+
+   ```bash
+   cd telegram-worker
+   npx wrangler kv namespace create VIEWS
+   ```
+
+   Catat `id` yang muncul.
+2. Di `telegram-worker/wrangler.toml`, di bagian paling bawah, hapus tanda `#` di tiga baris `[[kv_namespaces]]`, `binding = "VIEWS"` dan `id = ...`, lalu isi `id` dengan angka dari langkah 1.
+3. Deploy ulang: `npx wrangler deploy`.
+4. Cek: buka `https://repo-review-telegram.<akun>.workers.dev/views` di browser. Hasilnya harus seperti `{"views":{},"updated":"..."}`.
+5. Di `site/hugo.toml`, isi alamat Worker:
+
+   ```toml
+   [params.views]
+     endpoint = "https://repo-review-telegram.<akun>.workers.dev"
+   ```
+
+6. Commit ke `main`. Deploy situs jalan sendiri, lalu setiap halaman review mulai mengirim hitungan.
+
+Yang perlu diketahui:
+
+- Hitungan **mulai dari nol** saat dipasang; kunjungan sebelumnya tidak tercatat.
+- Satu pengunjung dihitung sekali per review per hari. Bot, crawler dan pratinjau link tidak dihitung.
+  Tidak ada cookie; Worker hanya menyimpan sidik acak (hash) kunjungan selama sehari di cache Cloudflare, bukan IP, dan di KV hanya angka per review.
+- Angka di halaman depan bisa terlambat sampai sekitar 5 menit (disimpan sementara supaya hemat kuota).
+- Hitungan hanya diterima dari situsmu sendiri (asal `SITE_URL` di `wrangler.toml`, http maupun https). Kalau situs dibuka dari domain lain, isi `VIEWS_ALLOWED_ORIGINS`, mis. `"https://dika.web.id,https://link.dika.web.id"`.
+- Batas paket gratis Workers KV: 1.000 tulis, 1.000 list dan 100.000 baca per hari. Satu kunjungan yang dihitung memakai satu tulis. Kalau lewat batas, sisa hari itu tidak terhitung, dan situs tetap jalan.
+- Untuk mematikan, kosongkan lagi `endpoint` di `hugo.toml`.
+
 ## 9. Cek harian
 
 Workflow **Cek harian** jalan otomatis setiap hari jam 01.17 WIB, dan bisa dijalankan manual dari tab Actions.
@@ -215,6 +258,8 @@ GitHub mematikan workflow terjadwal di repo publik yang 60 hari tanpa aktivitas.
 | Bot diam | Cek `getWebhookInfo`: alamat harus berakhiran `/telegram`, `secret_token` sama dengan `TELEGRAM_WEBHOOK_SECRET`, dan chat id ada di `ALLOWED_CHAT_IDS`. Log Worker: `npx wrangler tail`. |
 | Bot bilang permintaan diterima, tapi link hasil tidak pernah datang | Secret `TELEGRAM_BOT_TOKEN` belum ada di repo GitHub, atau workflow-nya gagal (lihat tab Actions). |
 | Bot atau form bilang GitHub menolak (401/403/404) | Token Worker kedaluwarsa, bukan untuk repo `dikawebid/link`, atau izin Actions bukan *Read and write*. |
+| Pilihan "Paling banyak dibaca" tidak muncul | `endpoint` di `site/hugo.toml` masih kosong, atau `https://<worker>/views` tidak menjawab (404 berarti KV `VIEWS` belum terpasang di `wrangler.toml` atau Worker belum di-deploy ulang). |
+| Hitungan baca tidak bertambah | Tunggu sampai 5 menit. Pengunjung yang sama hanya dihitung sekali sehari, dan pemblokir iklan bisa menahan kirimannya. Kalau situs dibuka dari domain selain `SITE_URL`, isi `VIEWS_ALLOWED_ORIGINS`. |
 | Cek harian berhenti jalan | Repo 60 hari tanpa aktivitas. Aktifkan lagi di tab Actions. |
 
 ## 11. Menjalankan di komputer sendiri
