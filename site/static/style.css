@@ -192,15 +192,13 @@ details>*:last-child{margin-bottom:16px}
 
 /* kotak samping: fakta seperti struk */
 aside .box{background:var(--surface);border-radius:var(--radius);padding:22px 22px 16px;box-shadow:var(--shadow);margin-bottom:22px}
-aside .box:first-child{position:sticky;top:84px}
-@media (max-width:920px){aside .box:first-child{position:static}}
 .box-title{font:700 1.2rem var(--font-display);margin:0 0 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .box-title .script{font-size:1.3rem;font-weight:500}
 table.facts{width:100%;border-collapse:collapse;font-size:15px}
 .facts tr{display:flex;align-items:baseline;gap:0;padding:6px 0}
-.facts th{display:flex;align-items:baseline;flex:1 1 auto;min-width:0;text-align:left;font-weight:600;color:var(--fg);padding:0;white-space:nowrap}
+.facts th{display:flex;align-items:baseline;flex:1 1 auto;min-width:38%;text-align:left;font-weight:600;color:var(--fg);padding:0}
 .facts th::after{content:"";flex:1;min-width:14px;border-bottom:2px dotted var(--line);margin:0 8px;transform:translateY(-4px)}
-.facts td{flex:0 1 auto;max-width:62%;text-align:right;color:var(--muted);padding:0;overflow-wrap:anywhere}
+.facts td{flex:0 1 auto;max-width:58%;text-align:right;color:var(--muted);padding:0;overflow-wrap:anywhere}
 .mini{display:block;text-decoration:none;color:var(--fg);padding:12px 0;border-top:2px dotted var(--line)}
 .mini b{font-family:var(--font-display);font-weight:600}
 .mini span{display:block;color:var(--muted);font-size:14px;line-height:1.5}.mini small{color:var(--faint)}
