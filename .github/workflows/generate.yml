@@ -58,6 +58,16 @@ jobs:
           FORCE: ${{ inputs.force }}
         run: |
           set -f   # jangan perlakukan isi input sebagai pola file
+          if [ -z "$OPENAI_API_KEY" ]; then
+            case "$OPENAI_BASE_URL" in
+              http://localhost:*|http://127.*:*|http://127.*|http://0.0.0.0:*|http://[::1]*)
+                ;;
+              *)
+                echo "::error::OPENAI_API_KEY belum diisi di Settings > Secrets and variables > Actions"
+                exit 1
+                ;;
+            esac
+          fi
           go build -o repo-review .
           flags=""
           if [ "$FORCE" = "true" ]; then flags="-force"; fi
