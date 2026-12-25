@@ -23,6 +23,8 @@ on:
 
 concurrency:
   group: generate-review
+  # Antre sampai 100 run; tanpa ini GitHub hanya menyimpan satu yang menunggu dan membatalkan sisanya.
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -34,6 +36,10 @@ jobs:
       changed: ${{ steps.commit.outputs.changed }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Ujung branch saat run ini mulai (bukan saat dipicu), supaya run yang
+          # sempat antre tidak ditolak saat push karena main sudah maju.
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-go@v6
         with:
@@ -66,7 +72,11 @@ jobs:
             exit 0
           fi
           git commit -m "Admin: $ACTION $TARGET"
-          git push
+          for i in 1 2 3; do
+            git push && break
+            if [ "$i" = 3 ]; then echo "::error::Push gagal setelah 3 percobaan"; exit 1; fi
+            git pull --rebase origin "$GITHUB_REF_NAME"
+          done
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Kabari Telegram

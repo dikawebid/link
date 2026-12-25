@@ -34,6 +34,8 @@ Panduan pasang langkah demi langkah untuk dikawebid/link dan dika.web.id/link: [
 2. **Deploy situs** (workflow `deploy.yml`): Hugo membangun `site/` dan menerbitkannya ke GitHub Pages.
    Jalan otomatis setelah review baru, dan setiap ada push yang mengubah `site/`.
 
+Kalau beberapa kiriman datang bersamaan, workflow `generate.yml`, `admin.yml` dan `refresh.yml` mengantre (sampai 100, `queue: max`) dan jalan satu per satu.
+
 Angka di "Fakta cepat" diambil dari GitHub, bukan dari AI.
 
 ### Sumber yang didukung

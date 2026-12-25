@@ -179,6 +179,8 @@ Form dibatasi 5 kiriman per menit per IP. Untuk lapisan tambahan, pasang Cloudfl
 
 Bot membalas bahwa permintaan diterima, lalu workflow mengirim link halaman setelah selesai (biasanya beberapa menit).
 
+Kiriman yang datang beruntun (dari bot, form, tab Actions, perintah arsip, atau cek harian) diantrekan sampai 100 dan dijalankan satu per satu sesuai urutan, jadi tidak ada yang batal. Tiap run mengambil `main` terbaru saat mulai, dan kalau `main` sempat maju, push dicoba ulang setelah menarik perubahan terbaru.
+
 Supaya perintah muncul di menu bot, kirim `/setcommands` ke @BotFather, pilih bot, lalu:
 
 ```
