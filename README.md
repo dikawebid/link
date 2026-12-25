@@ -22,7 +22,7 @@ Panduan pasang langkah demi langkah untuk dikawebid/link dan dika.web.id/link: [
 | Penyimpanan Worker | Workers KV, Cache API, Rate Limiting Cloudflare | Angka baca per review, cache daftar hitungan dan penanda kunjungan harian, batas kiriman form |
 | Chat | Telegram Bot API (webhook) | Kirim link ke bot dan terima link hasil review |
 | Komentar | giscus di atas GitHub Discussions | Kolom komentar dengan login GitHub |
-| Tes | `go test` dan `node --test` | Tes generator (GitHub dan AI palsu) dan tes Worker (API GitHub di-mock) |
+| Tes | `go test` dan `node --test` | Tes generator (GitHub dan AI palsu), build situs di sub path (kalau Hugo terpasang), dan tes Worker (API GitHub di-mock) |
 | Opsional | Docker (image distroless) | Menjalankan versi web lama `serve` di server sendiri |
 
 ## Alur
