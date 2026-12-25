@@ -2,8 +2,9 @@
 {{ $f := partial "live.html" . }}
 <nav class="crumb"><a href="{{ site.Home.RelPermalink }}">Beranda</a> / {{ range first 1 (.GetTerms "categories") }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> / {{ end }}<span>{{ .Title }}</span></nav>
 
-<section class="hero">
-  <h1>{{ .Title }}</h1>
+<section class="hero hero-page">
+  <p class="eyebrow">{{ with .Params.categories }}{{ index . 0 }}{{ else }}Review{{ end }}{{ with $f.name }} · {{ . }}{{ end }}</p>
+  <h1 class="display">{{ .Title }}</h1>
   <p class="lead">{{ .Description }}</p>
   <div class="tags">
     {{ range .GetTerms "tags" }}<a class="chip" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
@@ -19,7 +20,7 @@
 
 {{ with .Params.media }}
 <section class="gallery" aria-label="Screenshot dan video">
-  <h2 class="h2">Tampilan</h2>
+  <p class="sec-label"><span class="num-badge">✦</span><span class="script">tampilan</span></p>
   <div class="strip">
   {{ range . }}
     <figure>
@@ -39,7 +40,7 @@
 <article>
   {{ with .Params.verdict }}{{ if or .suitable_if .skip_if }}
   <section class="verdict">
-    <h2 class="h2">Putusan singkat</h2>
+    <p class="sec-label"><span class="num-badge">!</span><span class="script">putusan singkat</span></p>
     <div class="two">
       <div class="ok"><h3>Cocok kalau</h3><ul>{{ range .suitable_if }}<li>{{ . }}</li>{{ end }}</ul></div>
       <div class="no"><h3>Lewati kalau</h3><ul>{{ range .skip_if }}<li>{{ . }}</li>{{ end }}</ul></div>
@@ -47,7 +48,7 @@
   </section>
   {{ end }}{{ end }}
 
-  <nav class="toc"><b>Di halaman ini</b>{{ .TableOfContents }}</nav>
+  <nav class="toc"><b class="script">di halaman ini</b>{{ .TableOfContents }}</nav>
 
   <div class="prose">{{ .Content }}</div>
 
@@ -80,12 +81,21 @@
   <section class="sec comments" id="komentar">
     <h2>Komentar</h2>
     <p class="muted small">Masuk dengan akun GitHub untuk berkomentar.</p>
-    <script src="https://giscus.app/client.js"
-      data-repo="{{ .repo }}" data-repo-id="{{ .repoId }}"
-      data-category="{{ .category | default "Announcements" }}" data-category-id="{{ .categoryId }}"
-      data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0"
-      data-input-position="top" data-theme="preferred_color_scheme" data-lang="{{ .lang | default "id" }}"
-      data-loading="lazy" crossorigin="anonymous" async></script>
+    <div id="giscus-box"></div>
+    <script>
+    (function () {
+      var t = document.documentElement.getAttribute("data-theme") ||
+        (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var s = document.createElement("script"), a = {
+        repo: {{ .repo }}, "repo-id": {{ .repoId }}, category: {{ .category | default "Announcements" }},
+        "category-id": {{ .categoryId }}, mapping: "pathname", strict: "1", "reactions-enabled": "1",
+        "emit-metadata": "0", "input-position": "top", theme: t, lang: {{ .lang | default "id" }}, loading: "lazy"
+      };
+      s.src = "https://giscus.app/client.js"; s.async = true; s.crossOrigin = "anonymous";
+      for (var k in a) s.setAttribute("data-" + k, a[k]);
+      document.getElementById("giscus-box").appendChild(s);
+    })();
+    </script>
     <noscript>Aktifkan JavaScript untuk melihat komentar.</noscript>
   </section>
   {{ end }}{{ end }}
@@ -93,7 +103,7 @@
 
 <aside>
   <div class="box">
-    <h2 class="h3">Fakta cepat</h2>
+    <p class="box-title">Fakta cepat <span class="script">dari sumbernya</span></p>
     <table class="facts">
       <tr><th>Sumber</th><td>{{ $f.label }}</td></tr>
       <tr><th>{{ if eq $f.source "web" }}Halaman{{ else }}Repo{{ end }}</th><td>{{ $f.name }}</td></tr>
@@ -120,7 +130,7 @@
   </div>
   {{ with first 3 (site.RegularPages.Related .) }}
   <div class="box">
-    <h2 class="h3">Repo terkait</h2>
+    <p class="box-title">Repo terkait <span class="script">mirip-mirip</span></p>
     {{ range . }}{{ $o := partial "live.html" . }}<a class="mini" href="{{ .RelPermalink }}"><b>{{ .Title }}</b><span>{{ .Description }}</span>{{ if $o.counts }}<small>★ {{ lang.FormatNumber 0 $o.stars }}</small>{{ end }}</a>{{ end }}
   </div>
   {{ end }}

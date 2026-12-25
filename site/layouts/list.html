@@ -1,8 +1,12 @@
 {{ define "main" }}
 <nav class="crumb"><a href="{{ site.Home.RelPermalink }}">Beranda</a> / <span>{{ .Title }}</span></nav>
-<section class="hero"><h1>{{ .Title }}</h1></section>
+<section class="hero hero-list">
+  <p class="eyebrow">{{ if eq .Kind "taxonomy" }}Jelajahi{{ else if eq .Type "categories" }}Kategori{{ else if eq .Type "tags" }}Tag{{ else }}Daftar{{ end }}</p>
+  <h1 class="display">{{ .Title }}</h1>
+  {{ if eq .Kind "term" }}<p class="lead">{{ len .Pages }} review</p>{{ end }}
+</section>
 {{ if eq .Kind "taxonomy" }}
-<div class="tags">{{ range .Data.Terms.ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a>{{ end }}</div>
+<div class="tags big">{{ range .Data.Terms.ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <small>{{ .Count }}</small></a>{{ end }}</div>
 {{ else }}
 <div class="grid">{{ range .Pages.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
 {{ end }}

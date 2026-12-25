@@ -1,20 +1,46 @@
 {{ define "main" }}
-<section class="hero">
-  <h1>Review repo open-source, langsung ke intinya</h1>
-  <p class="lead">{{ site.Params.description }}</p>
-</section>
 {{ $repos := where site.RegularPages "Section" "repo" }}
 {{ $endpoint := site.Params.views.endpoint | default "" }}
-{{ with site.Taxonomies.categories }}
-<div class="tags">{{ range .ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a>{{ end }}</div>
-{{ end }}
-<div class="cat-head">
-  <h2 class="h2">Katalog</h2>
+{{ $cats := site.Taxonomies.categories }}
+<section class="hero hero-home">
+  <div class="hero-copy">
+    {{ with first 1 $repos.ByDate.Reverse }}{{ range . }}
+    <a class="news" href="{{ .RelPermalink }}"><span class="news-tag">Baru</span><span class="news-text">{{ .Title }}</span><span aria-hidden="true">→</span></a>
+    {{ end }}{{ end }}
+    <p class="eyebrow">Katalog review repo open-source</p>
+    <h1 class="display">Review repo open-source,<span class="script">langsung ke intinya.</span></h1>
+    <p class="lead">{{ site.Params.description }}</p>
+    <p class="dots"><span>{{ len $repos }} review</span><span>{{ len $cats }} kategori</span><span>Fakta dicek setiap hari</span>{{ if $repos }}<a href="#katalog">Lihat katalog</a>{{ end }}</p>
+  </div>
+  {{ with first 3 $repos.ByDate.Reverse }}
+  <div class="hero-stack" aria-hidden="true">
+    {{ range $i, $p := . }}{{ $f := partial "live.html" $p }}
+    <div class="stack-card s{{ $i }}">
+      <span class="card-eyebrow">{{ with $p.Params.categories }}{{ index . 0 }}{{ else }}Review{{ end }}</span>
+      <b>{{ $p.Title }}</b>
+      <span class="stack-meta">{{ $f.name }}{{ if $f.counts }} · ★ {{ lang.FormatNumber 0 $f.stars }}{{ end }}</span>
+    </div>
+    {{ end }}
+    <p class="hero-note script">dibaca dari README, dirangkum jadi satu halaman</p>
+  </div>
+  {{ end }}
+</section>
+
+<section class="block" id="katalog">
+  <div class="sec-head">
+    <p class="sec-label"><span class="num-badge">01</span><span class="script">katalog</span></p>
+    <h2 class="display h-sec">Semua review</h2>
+    {{ with $cats }}
+    <div class="tags">{{ range .ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <small>{{ .Count }}</small></a>{{ end }}</div>
+    {{ end }}
+  </div>
   {{ if $repos }}
   {{/* Tanpa JavaScript, urutan bawaan (terbaru diulas) tetap tampil dan bar ini tersembunyi. */}}
   <div class="sortbar" id="sortbar" hidden>
-    <input type="search" id="q" placeholder="Cari review..." aria-label="Cari review" autocomplete="off">
-    <label>Urutkan
+    <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="q" placeholder="Cari review..." aria-label="Cari review" autocomplete="off">
+    </label>
+    <label class="pick">Urutkan
       <select id="sort">
         <option value="baru">Terbaru diulas</option>
         <option value="stars">Stars terbanyak</option>
@@ -22,8 +48,8 @@
         <option value="update">Baru diupdate</option>
       </select>
     </label>
-    {{ with site.Taxonomies.categories }}
-    <label>Kategori
+    {{ with $cats }}
+    <label class="pick">Kategori
       <select id="cat">
         <option value="">Semua</option>
         {{ range .ByCount }}<option value="{{ path.Base .Page.RelPermalink }}">{{ .Page.Title }}</option>{{ end }}
@@ -32,14 +58,14 @@
     {{ end }}
   </div>
   {{ end }}
-</div>
-{{ if not $repos }}<p class="muted">Belum ada review. Tambahkan dengan <code>repo-review gen &lt;link-repo&gt;</code>.</p>{{ end }}
-<p class="muted" id="kosong" hidden>Tidak ada review yang cocok.</p>
-<div class="grid" id="katalog">{{ range $repos.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+  {{ if not $repos }}<p class="muted">Belum ada review. Tambahkan dengan <code>repo-review gen &lt;link-repo&gt;</code>.</p>{{ end }}
+  <p class="muted empty" id="kosong" hidden>Tidak ada review yang cocok.</p>
+  <div class="grid" id="katalog-grid">{{ range $repos.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+</section>
 {{ if $repos }}
 <script>
 (function () {
-  var bar = document.getElementById("sortbar"), grid = document.getElementById("katalog");
+  var bar = document.getElementById("sortbar"), grid = document.getElementById("katalog-grid");
   if (!bar || !grid) return;
   var sort = document.getElementById("sort"), cat = document.getElementById("cat");
   var search = document.getElementById("q"), empty = document.getElementById("kosong");
