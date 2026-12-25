@@ -14,10 +14,10 @@ enableRobotsTXT = true
   # Komentar dengan login GitHub (giscus). Kosong = kolom komentar tidak tampil.
   # Isi dari https://giscus.app setelah Discussions diaktifkan (lihat README).
   [params.giscus]
-    repo = ""          # mis. "ferdhika/link"
-    repoId = ""
+    repo = "dikawebid/link"
+    repoId = "R_kgDOWg3B7g"
     category = "Announcements"
-    categoryId = ""
+    categoryId = "DIC_kwDOWg3B7s4DOTuN"
     lang = "id"
 
   # Penghitung baca: alamat Cloudflare Worker (telegram-worker), mis. "https://repo-review-telegram.<akun>.workers.dev".
