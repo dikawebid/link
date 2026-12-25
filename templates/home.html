@@ -1,0 +1,31 @@
+{{define "home.html"}}{{template "head" .}}
+<title>{{.Site}}: katalog review repo</title>
+</head><body>
+{{template "header" .}}
+<main class="wrap">
+  <section class="hero" id="buat">
+    <h1>Review repo open-source, cukup tempel link</h1>
+    <p class="lead">Masukkan link GitHub. AI membaca README dan data repo, lalu menulis halaman review lengkap: cocok buat siapa, fitur, cara install, plus minus, dan alternatifnya.</p>
+    {{if .Error}}<div class="alert">{{.Error}}</div>{{end}}
+    <form class="make" method="post" action="/review" data-busy="AI sedang menulis review…">
+      <input name="url" placeholder="https://github.com/pemilik/repo" value="{{.Input}}" required autofocus>
+      {{if .NeedsToken}}<input name="token" type="password" placeholder="Token admin" required>{{end}}
+      <button type="submit">Buat review</button>
+    </form>
+    <p class="muted small">Biasanya butuh 20 sampai 90 detik, tergantung model AI.</p>
+  </section>
+
+  <h2 class="h2">Katalog</h2>
+  {{if not .Reviews}}<p class="muted">Belum ada review. Coba buat yang pertama di atas.</p>{{end}}
+  <div class="grid">
+  {{range .Reviews}}
+    <a class="card" href="/repo/{{.Slug}}">
+      <div class="card-top"><b>{{.Title}}</b>{{if .Category}}<span class="chip">{{.Category}}</span>{{end}}</div>
+      <p>{{.Tagline}}</p>
+      <div class="meta">{{.Repo.FullName}}{{if .Repo.MetaAvailable}} · ★ {{num .Repo.Stars}}{{end}}{{if .Repo.License}} · {{.Repo.License}}{{end}}</div>
+    </a>
+  {{end}}
+  </div>
+</main>
+{{template "footer" .}}
+{{end}}

@@ -1,0 +1,34 @@
+{{define "head"}}<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/static/style.css">
+{{end}}
+
+{{define "header"}}
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/">{{.Site}}</a>
+    <nav><a href="/">Katalog</a><a href="/#buat">Buat review</a></nav>
+  </div>
+</header>
+{{end}}
+
+{{define "footer"}}
+<footer class="foot">
+  <div class="wrap">
+    <p>{{.Site}} · Review ditulis otomatis oleh AI dari README dan data GitHub. Angka benchmark dan klaim fitur adalah klaim proyeknya masing-masing, cek sumbernya sebelum dipakai.</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('form[data-busy]').forEach(f => f.addEventListener('submit', () => {
+  const b = f.querySelector('button'); if (b) { b.disabled = true; b.textContent = f.dataset.busy; }
+}));
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(b.dataset.copy || location.href); const t = b.textContent; b.textContent = 'Tersalin'; setTimeout(() => b.textContent = t, 1500);
+}));
+</script>
+</body></html>
+{{end}}

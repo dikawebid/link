@@ -1,0 +1,118 @@
+{{define "review.html"}}{{template "head" .}}
+{{$r := .R}}
+<title>{{$r.Title}}: {{$r.Tagline}} · {{.Site}}</title>
+<meta name="description" content="{{$r.Tagline}}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{$r.Title}}: {{$r.Tagline}}">
+<meta property="og:description" content="{{$r.Summary}}">
+<meta name="twitter:card" content="summary">
+</head><body>
+{{template "header" .}}
+<main class="wrap">
+  <nav class="crumb"><a href="/">Beranda</a> / {{if $r.Category}}<span>{{$r.Category}}</span> / {{end}}<span>{{$r.Title}}</span></nav>
+
+  <section class="hero">
+    <h1>{{$r.Title}}</h1>
+    <p class="lead">{{$r.Tagline}}</p>
+    <p>{{$r.Summary}}</p>
+    <div class="tags">
+      {{range $r.Tags}}<span class="chip">{{.}}</span>{{end}}
+      {{if $r.Difficulty}}<span class="chip alt">Instalasi: {{$r.Difficulty}}</span>{{end}}
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="{{safeURL $r.Repo.HTMLURL}}" rel="noopener" target="_blank">Buka di GitHub</a>
+      {{with safeURL $r.Repo.Homepage}}<a class="btn" href="{{.}}" rel="noopener" target="_blank">Website</a>{{end}}
+      <button class="btn" type="button" data-copy="">Salin link</button>
+      <a class="btn" href="/api/repo/{{$r.Slug}}">JSON</a>
+    </div>
+  </section>
+
+  <div class="layout">
+  <article>
+    {{if or $r.Verdict.SuitableIf $r.Verdict.SkipIf}}
+    <section class="verdict">
+      <h2 class="h2">Putusan singkat</h2>
+      <div class="two">
+        <div class="ok"><h3>Cocok kalau</h3><ul>{{range $r.Verdict.SuitableIf}}<li>{{.}}</li>{{end}}</ul></div>
+        <div class="no"><h3>Lewati kalau</h3><ul>{{range $r.Verdict.SkipIf}}<li>{{.}}</li>{{end}}</ul></div>
+      </div>
+    </section>
+    {{end}}
+
+    {{$secs := $r.Sections}}
+    <nav class="toc"><b>Di halaman ini</b><ol>{{range $secs}}<li><a href="#{{.ID}}">{{.Title}}</a></li>{{end}}<li><a href="#sumber">Sumber</a></li></ol></nav>
+
+    {{range $secs}}
+    <section class="sec" id="{{.ID}}">
+      <h2><span class="num">{{seq .N}}</span>{{.Title}}</h2>
+      {{if eq .ID "cocok"}}<ul>{{range $r.Audience}}<li>{{.}}</li>{{end}}</ul>{{end}}
+      {{if eq .ID "fitur"}}<ul class="feat">{{range $r.Features}}<li><b>{{.Name}}</b> {{.Desc}}</li>{{end}}</ul>{{end}}
+      {{if eq .ID "spek"}}
+        <table class="facts">{{range $r.Specs}}<tr><th>{{.Label}}</th><td>{{.Value}}</td></tr>{{end}}</table>
+        {{if $r.SpecsNote}}<p class="note">{{$r.SpecsNote}}</p>{{end}}
+      {{end}}
+      {{if eq .ID "harga"}}
+        <div class="tags"><span class="chip {{if $r.Pricing.Free}}good{{end}}">{{if $r.Pricing.Free}}Gratis{{else}}Berbayar / campuran{{end}}</span>
+        <span class="chip">{{if $r.Pricing.NeedsAPIKey}}Butuh API key{{else}}Tanpa API key{{end}}</span></div>
+        <p>{{$r.Pricing.Text}}</p>
+      {{end}}
+      {{if eq .ID "install"}}<ol class="steps">{{range $r.Install}}<li><b>{{.Title}}</b>{{if .Detail}}<p>{{.Detail}}</p>{{end}}{{if .Command}}<pre><code>{{.Command}}</code></pre>{{end}}</li>{{end}}</ol>{{end}}
+      {{if eq .ID "plusminus"}}<div class="two">
+        <div class="ok"><h3>Plusnya</h3><ul>{{range $r.Pros}}<li>{{.}}</li>{{end}}</ul></div>
+        <div class="no"><h3>Minusnya</h3><ul>{{range $r.Cons}}<li>{{.}}</li>{{end}}</ul></div></div>{{end}}
+      {{if eq .ID "keamanan"}}<ul>{{range $r.Security}}<li>{{.}}</li>{{end}}</ul>{{end}}
+      {{if eq .ID "alternatif"}}<ul class="feat">{{range $r.Alternative}}<li><b>{{with safeURL .URL}}<a href="{{.}}" rel="noopener nofollow" target="_blank">{{end}}{{.Name}}{{if safeURL .URL}}</a>{{end}}</b> {{.Desc}}</li>{{end}}</ul>{{end}}
+      {{if eq .ID "kesimpulan"}}<p>{{$r.Conclusion}}</p>{{end}}
+      {{if eq .ID "faq"}}{{range $r.FAQ}}<details><summary>{{.Q}}</summary><p>{{.A}}</p></details>{{end}}{{end}}
+    </section>
+    {{end}}
+
+    <section class="sec" id="sumber">
+      <h2>Sumber</h2>
+      <ul>
+        <li><a href="{{safeURL $r.Repo.HTMLURL}}" rel="noopener" target="_blank">{{$r.Repo.FullName}} di GitHub</a></li>
+        {{with safeURL $r.Repo.ReadmeURL}}<li><a href="{{.}}" rel="noopener" target="_blank">README</a></li>{{end}}
+        {{with safeURL $r.Repo.Homepage}}<li><a href="{{.}}" rel="noopener" target="_blank">Website proyek</a></li>{{end}}
+      </ul>
+      <p class="muted small">Ditulis oleh AI ({{$r.Model}}) pada {{date $r.GeneratedAt}}.</p>
+      <form method="post" action="/repo/{{$r.Slug}}/regenerate" class="regen" data-busy="Menulis ulang…">
+        {{if .NeedsToken}}<input name="token" type="password" placeholder="Token admin" required>{{end}}
+        <button class="btn" type="submit">Tulis ulang review</button>
+      </form>
+    </section>
+  </article>
+
+  <aside>
+    <div class="box">
+      <h2 class="h3">Fakta cepat</h2>
+      <table class="facts">
+        <tr><th>Repo</th><td>{{$r.Repo.FullName}}</td></tr>
+        {{if $r.Repo.MetaAvailable}}
+        <tr><th>Stars</th><td>★ {{num $r.Repo.Stars}}</td></tr>
+        <tr><th>Forks</th><td>{{num $r.Repo.Forks}}</td></tr>
+        {{end}}
+        {{if $r.Repo.Language}}<tr><th>Bahasa</th><td>{{$r.Repo.Language}}</td></tr>{{end}}
+        {{if $r.Repo.License}}<tr><th>Lisensi</th><td>{{$r.Repo.License}}</td></tr>{{end}}
+        {{if $r.Category}}<tr><th>Kategori</th><td>{{$r.Category}}</td></tr>{{end}}
+        {{if $r.Difficulty}}<tr><th>Instalasi</th><td>{{$r.Difficulty}}</td></tr>{{end}}
+        {{if $r.Repo.MetaAvailable}}
+        <tr><th>Dibuat</th><td>{{date $r.Repo.CreatedAt}}</td></tr>
+        <tr><th>Update terakhir</th><td>{{date $r.Repo.PushedAt}}</td></tr>
+        <tr><th>Rilis</th><td>{{if $r.Repo.LatestRelease}}{{$r.Repo.LatestRelease}}{{else}}Belum ada rilis resmi{{end}}</td></tr>
+        {{end}}
+        {{range $r.ExtraFacts}}<tr><th>{{.Label}}</th><td>{{.Value}}</td></tr>{{end}}
+        <tr><th>Dicek</th><td>{{date $r.Repo.CheckedAt}}</td></tr>
+      </table>
+      {{if not $r.Repo.MetaAvailable}}<p class="note">Data stars dan lisensi tidak terbaca dari GitHub API saat review dibuat. Isi review hanya dari README.</p>{{end}}
+    </div>
+    {{if .Related}}
+    <div class="box">
+      <h2 class="h3">Repo terkait</h2>
+      {{range .Related}}<a class="mini" href="/repo/{{.Slug}}"><b>{{.Title}}</b><span>{{.Tagline}}</span>{{if .Repo.MetaAvailable}}<small>★ {{num .Repo.Stars}}</small>{{end}}</a>{{end}}
+    </div>
+    {{end}}
+  </aside>
+  </div>
+</main>
+{{template "footer" .}}
+{{end}}

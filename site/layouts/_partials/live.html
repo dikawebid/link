@@ -1,0 +1,35 @@
+{{- /* Facts for one review: the daily-refreshed data file when present,
+       otherwise the snapshot in front matter. Returns a dict. */ -}}
+{{- $r := .Params.repo | default dict -}}
+{{- $live := index hugo.Data.repos .File.ContentBaseName -}}
+{{- $src := $r.source | default "github" -}}
+{{- $labels := dict "github" "GitHub" "gitlab" "GitLab" "gitea" ($r.host | default "Gitea") "web" "Situs web" -}}
+{{- if eq $r.host "codeberg.org" }}{{ $labels = merge $labels (dict "gitea" "Codeberg") }}{{ end -}}
+{{- $f := dict
+  "source" $src
+  "label" (index $labels $src | default "GitHub")
+  "name" $r.full_name
+  "url" $r.url
+  "homepage" $r.homepage
+  "language" $r.language
+  "license" $r.license
+  "counts" (and $r.meta_available (ne $src "web"))
+  "stars" $r.stars
+  "forks" $r.forks
+  "created" $r.created
+  "pushed" $r.pushed
+  "release" $r.latest_release
+  "available" true
+  "gh_archived" false
+  "updated" $r.checked_at
+  "content_changed" ""
+  "history" slice
+-}}
+{{- with $live -}}
+  {{- $f = merge $f (dict
+    "name" .full_name "url" .url "homepage" .homepage "language" .language "license" .license
+    "counts" (ne $src "web") "stars" .stars "forks" .forks "created" .created_at "pushed" .pushed_at
+    "release" .latest_release "available" .available "gh_archived" .archived
+    "updated" .updated_at "content_changed" .content_changed_at "history" (.history | default slice)) -}}
+{{- end -}}
+{{- return $f -}}

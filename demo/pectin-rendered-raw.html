@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/static/style.css">
+
+
+<title>Pectin: Jalankan macOS langsung di Raspberry Pi 5, Compute Module 5 dan Raspberry Pi 500&#43;, tanpa mesin virtual. · Repo Review</title>
+<meta name="description" content="Jalankan macOS langsung di Raspberry Pi 5, Compute Module 5 dan Raspberry Pi 500&#43;, tanpa mesin virtual.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pectin: Jalankan macOS langsung di Raspberry Pi 5, Compute Module 5 dan Raspberry Pi 500&#43;, tanpa mesin virtual.">
+<meta property="og:description" content="Pectin adalah proyek open-source eksperimental yang membuat macOS berjalan native di Raspberry Pi. macOS dipasang di drive tersendiri, jadi Raspberry Pi OS kamu tidak tersentuh dan kembali ke sistem lama cukup dengan mencabut drive-nya. Hasil uji di README mencakup macOS 27.2.1 (26B131), lengkap dengan grafis Metal, dua layar, Wi-Fi, Bluetooth sampai GPIO.">
+<meta name="twitter:card" content="summary">
+</head><body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/">Repo Review</a>
+    <nav><a href="/">Katalog</a><a href="/#buat">Buat review</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="crumb"><a href="/">Beranda</a> / <span>Sistem &amp; HP</span> / <span>Pectin</span></nav>
+
+  <section class="hero">
+    <h1>Pectin</h1>
+    <p class="lead">Jalankan macOS langsung di Raspberry Pi 5, Compute Module 5 dan Raspberry Pi 500&#43;, tanpa mesin virtual.</p>
+    <p>Pectin adalah proyek open-source eksperimental yang membuat macOS berjalan native di Raspberry Pi. macOS dipasang di drive tersendiri, jadi Raspberry Pi OS kamu tidak tersentuh dan kembali ke sistem lama cukup dengan mencabut drive-nya. Hasil uji di README mencakup macOS 27.2.1 (26B131), lengkap dengan grafis Metal, dua layar, Wi-Fi, Bluetooth sampai GPIO.</p>
+    <div class="tags">
+      <span class="chip">Gratis, open-source</span><span class="chip">Tanpa API key</span><span class="chip">Eksperimental</span><span class="chip">Butuh Mac Apple silicon</span>
+      <span class="chip alt">Instalasi: Teknis</span>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/Cosmo/pectin" rel="noopener" target="_blank">Buka di GitHub</a>
+      
+      <button class="btn" type="button" data-copy="">Salin link</button>
+      <a class="btn" href="/api/repo/pectin">JSON</a>
+    </div>
+  </section>
+
+  <div class="layout">
+  <article>
+    
+    <section class="verdict">
+      <h2 class="h2">Putusan singkat</h2>
+      <div class="two">
+        <div class="ok"><h3>Cocok kalau</h3><ul><li>Kamu punya Raspberry Pi 5, CM5 atau Pi 500&#43; dan suka ngoprek</li><li>Kamu punya Mac Apple silicon untuk menyiapkan drive</li><li>Kamu penasaran macOS di hardware ARM kecil, termasuk akses GPIO</li></ul></div>
+        <div class="no"><h3>Lewati kalau</h3><ul><li>Kamu butuh komputer harian yang stabil</li><li>Kamu tidak punya Mac Apple silicon</li><li>Kamu butuh Apple Pay, media berproteksi FairPlay atau fitur Neural Engine</li></ul></div>
+      </div>
+    </section>
+    
+
+    
+    <nav class="toc"><b>Di halaman ini</b><ol><li><a href="#cocok">Cocok buat siapa?</a></li><li><a href="#fitur">Fitur yang paling kepakai</a></li><li><a href="#spek">Spek dan kompatibilitas</a></li><li><a href="#harga">Gratis atau bayar?</a></li><li><a href="#install">Cara install</a></li><li><a href="#plusminus">Plus dan minusnya</a></li><li><a href="#keamanan">Catatan keamanan</a></li><li><a href="#alternatif">Alternatif lain</a></li><li><a href="#kesimpulan">Kesimpulan</a></li><li><a href="#faq">Yang sering ditanyakan</a></li><li><a href="#sumber">Sumber</a></li></ol></nav>
+
+    
+    <section class="sec" id="cocok">
+      <h2><span class="num">01</span>Cocok buat siapa?</h2>
+      <ul><li>Penghobi Raspberry Pi yang ingin mencoba desktop macOS di papan kecil</li><li>Pembuat proyek elektronik yang ingin GPIO, I²C dan SPI dari macOS</li><li>Developer yang tertarik pada porting kernel dan driver Apple ke hardware lain</li></ul>
+      
+      
+      
+      
+      
+      
+      
+      
+      
+    </section>
+    
+    <section class="sec" id="fitur">
+      <h2><span class="num">02</span>Fitur yang paling kepakai</h2>
+      
+      <ul class="feat"><li><b>Native, bukan VM.</b> macOS berjalan langsung di hardware Pi dari drive sendiri.</li><li><b>Grafis Metal.</b> Desktop dengan akselerasi GPU VideoCore VII, menurut proyeknya sampai 120 fps di layar refresh tinggi. Kompatibilitas aplikasi Metal masih bervariasi.</li><li><b>Dua layar.</b> Contoh di README: 4K 60 Hz dan 1440p 144 Hz sekaligus, plus hot-plug.</li><li><b>Jaringan lengkap.</b> Wi-Fi WPA2 dan WPA3, Bluetooth, Gigabit Ethernet dan SSH.</li><li><b>Pin 40 GPIO.</b> Input, output, pull resistor dan interrupt sudah jalan. UART0, I²C1 dan SPI0 tersedia, sisanya masih dikerjakan.</li><li><b>Boot dari mana saja.</b> USB SSD, NVMe (di atas 500 MB/s lewat PCIe HAT di Pi 5) atau microSD.</li><li><b>Pendinginan otomatis.</b> CPU 1,5 sampai 2,4 GHz sesuai beban, kipas mengikuti pengaturan Raspberry Pi, suhu terbaca di Stats.</li></ul>
+      
+      
+      
+      
+      
+      
+      
+      
+    </section>
+    
+    <section class="sec" id="spek">
+      <h2><span class="num">03</span>Spek dan kompatibilitas</h2>
+      
+      
+      
+        <table class="facts"><tr><th>Raspberry Pi 5</th><td>Diuji dengan RAM 8 GB, boot dari USB SSD atau microSD</td></tr><tr><th>Compute Module 5</th><td>Di CM5 IO Board, RAM 4 GB, boot dari NVMe atau USB SSD</td></tr><tr><th>Raspberry Pi 500&#43;</th><td>RAM 16 GB, boot dari NVMe internal, SD di pembaca USB atau USB SSD</td></tr><tr><th>Drive</th><td>Minimal 32 GB, seluruh isinya akan dihapus</td></tr><tr><th>Komputer penyiap</th><td>Mac dengan Apple silicon</td></tr><tr><th>Versi macOS diuji</th><td>macOS 27.2.1 (26B131)</td></tr><tr><th>Belum didukung</th><td>Apple Pay, FairPlay, Secure Enclave, Neural Engine</td></tr></table>
+        <p class="note">Status fitur diambil dari tabel di README. Beberapa fitur (kamera, Wi-Fi, boot CM5 dari USB) ditandai proyeknya sebagai didemokan di build sebelumnya. Audio HDMI, Safari dan aplikasi Metal masih parsial.</p>
+      
+      
+      
+      
+      
+      
+      
+      
+    </section>
+    
+    <section class="sec" id="harga">
+      <h2><span class="num">04</span>Gratis atau bayar?</h2>
+      
+      
+      
+      
+        <div class="tags"><span class="chip good">Gratis</span>
+        <span class="chip">Tanpa API key</span></div>
+        <p>Pectin gratis dan open-source. Kode aslinya berlisensi MIT, sedangkan komponen pihak ketiga punya ketentuan sendiri. macOS diunduh installer dari server Apple. Biaya nyatanya ada di hardware: papan Raspberry Pi yang didukung, drive minimal 32 GB, dan Mac Apple silicon untuk menyiapkannya.</p>
+      
+      
+      
+      
+      
+      
+      
+    </section>
+    
+    <section class="sec" id="install">
+      <h2><span class="num">05</span>Cara install</h2>
+      
+      
+      
+      
+      <ol class="steps"><li><b>Siapkan perangkat</b><p>Papan yang didukung, Mac Apple silicon, dan USB drive, NVMe SSD atau kartu SD minimal 32 GB yang boleh dihapus.</p></li><li><b>Baca panduan installer</b><p>Panduan ada di tools/prepare/README.md di repo. Persiapan menghapus seluruh isi drive.</p></li><li><b>Tulis drive dari Mac</b><p>Installer mengunduh macOS dari Apple, memeriksanya, lalu menulis drive.</p><pre><code>./pectin-prepare</code></pre></li><li><b>Pasang dan nyalakan</b><p>Colok drive ke Pi lalu nyalakan. Startup pertama bisa sekitar 15 menit.</p></li></ol>
+      
+      
+      
+      
+      
+    </section>
+    
+    <section class="sec" id="plusminus">
+      <h2><span class="num">06</span>Plus dan minusnya</h2>
+      
+      
+      
+      
+      
+      <div class="two">
+        <div class="ok"><h3>Plusnya</h3><ul><li>Native di hardware, bukan emulasi atau VM</li><li>Gampang dibatalkan: cabut drive, Pi kembali ke sistem lama</li><li>Fitur sudah cukup luas: Metal, dua layar, Wi-Fi, Bluetooth, NVMe, GPIO</li><li>Installer satu perintah dengan pilihan bawaan yang sederhana</li><li>Kode asli berlisensi MIT dan dikembangkan bersama Project Malum</li></ul></div>
+        <div class="no"><h3>Minusnya</h3><ul><li>Masih eksperimental, belum ada rilis resmi yang disebut di README</li><li>Wajib punya Mac Apple silicon untuk menyiapkan drive</li><li>Audio HDMI, Safari dan aplikasi Metal masih parsial, jendela besar bisa patah-patah</li><li>Bluetooth kadang butuh beberapa kali dicoba untuk menyala</li><li>Fitur yang butuh Secure Enclave dan Neural Engine tidak jalan</li></ul></div></div>
+      
+      
+      
+      
+    </section>
+    
+    <section class="sec" id="keamanan">
+      <h2><span class="num">07</span>Catatan keamanan</h2>
+      
+      
+      
+      
+      
+      
+      <ul><li>Persiapan menghapus seluruh isi drive tujuan. Pastikan drive yang dipilih benar.</li><li>Fitur keamanan yang bergantung pada Secure Enclave tidak tersedia, jadi jangan simpan data sensitif dengan asumsi perlindungan setara Mac asli.</li><li>Proyek ini independen dan tidak berafiliasi dengan Apple. Cek sendiri ketentuan lisensi macOS sebelum memakainya.</li><li>Baca skrip installer sebelum menjalankannya, seperti untuk proyek eksperimental lain.</li></ul>
+      
+      
+      
+    </section>
+    
+    <section class="sec" id="alternatif">
+      <h2><span class="num">08</span>Alternatif lain</h2>
+      
+      
+      
+      
+      
+      
+      
+      <ul class="feat"><li><b><a href="https://github.com/Cam396/ProjectMalum" rel="noopener nofollow" target="_blank">Project Malum</a></b> Proyek saudara dengan tujuan sama. Menurut README, Malum memberi lebih banyak opsi untuk disetel, sedangkan Pectin memilihkan default.</li><li><b>Raspberry Pi OS</b> Sistem resmi untuk Raspberry Pi, jauh lebih stabil untuk dipakai harian.</li><li><b>Mac Apple silicon</b> Kalau yang kamu butuhkan macOS yang lengkap dan stabil, Mac aslinya tetap pilihan yang aman.</li></ul>
+      
+      
+    </section>
+    
+    <section class="sec" id="kesimpulan">
+      <h2><span class="num">09</span>Kesimpulan</h2>
+      
+      
+      
+      
+      
+      
+      
+      
+      <p>Pectin adalah salah satu proyek Raspberry Pi paling menarik: macOS dengan grafis Metal, dua layar dan GPIO di papan seukuran telapak tangan. Karena masih eksperimental dan butuh Mac Apple silicon untuk persiapan, ini cocoknya untuk ngoprek dan eksperimen, bukan komputer kerja harian. Kalau kamu punya drive cadangan, mencobanya cukup aman karena sistem lama tidak tersentuh.</p>
+      
+    </section>
+    
+    <section class="sec" id="faq">
+      <h2><span class="num">10</span>Yang sering ditanyakan</h2>
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      <details><summary>Apakah Pectin pakai mesin virtual?</summary><p>Tidak. macOS berjalan langsung di hardware Raspberry Pi dari drive tersendiri.</p></details><details><summary>Bisa disiapkan dari Windows atau Linux?</summary><p>Menurut README, kamu butuh Mac Apple silicon untuk menjalankan installer.</p></details><details><summary>Kalau tidak cocok, bagaimana kembali ke Raspberry Pi OS?</summary><p>Cabut drive macOS. Karena macOS punya drive sendiri, sistem lama tetap utuh.</p></details><details><summary>Bedanya dengan Project Malum apa?</summary><p>Tujuannya sama dan keduanya berbagi kode. Malum memberi lebih banyak pengaturan, Pectin lebih sederhana dengan default yang sudah dipilihkan. Keduanya bisa dicoba di drive berbeda.</p></details><details><summary>Apa yang belum bisa?</summary><p>Apple Pay, media berproteksi FairPlay, fitur lain yang butuh Secure Enclave, dan Neural Engine.</p></details>
+    </section>
+    
+
+    <section class="sec" id="sumber">
+      <h2>Sumber</h2>
+      <ul>
+        <li><a href="https://github.com/Cosmo/pectin" rel="noopener" target="_blank">Cosmo/pectin di GitHub</a></li>
+        <li><a href="https://github.com/Cosmo/pectin/blob/HEAD/README.md" rel="noopener" target="_blank">README</a></li>
+        
+      </ul>
+      <p class="muted small">Ditulis oleh AI (Claude, menggantikan AI yang dikonfigurasi) pada 24 Des 2026.</p>
+      <form method="post" action="/repo/pectin/regenerate" class="regen" data-busy="Menulis ulang…">
+        
+        <button class="btn" type="submit">Tulis ulang review</button>
+      </form>
+    </section>
+  </article>
+
+  <aside>
+    <div class="box">
+      <h2 class="h3">Fakta cepat</h2>
+      <table class="facts">
+        <tr><th>Repo</th><td>Cosmo/pectin</td></tr>
+        
+        
+        
+        <tr><th>Kategori</th><td>Sistem &amp; HP</td></tr>
+        <tr><th>Instalasi</th><td>Teknis</td></tr>
+        
+        <tr><th>Lisensi</th><td>MIT untuk kode asli Pectin</td></tr><tr><th>Biaya</th><td>Gratis, tanpa API key</td></tr><tr><th>Board</th><td>Pi 5, CM5, Pi 500&#43;</td></tr><tr><th>macOS diuji</th><td>27.2.1 (26B131)</td></tr>
+        <tr><th>Dicek</th><td>24 Des 2026</td></tr>
+      </table>
+      <p class="note">Data stars dan lisensi tidak terbaca dari GitHub API saat review dibuat. Isi review hanya dari README.</p>
+    </div>
+    
+  </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Repo Review · Review ditulis otomatis oleh AI dari README dan data GitHub. Angka benchmark dan klaim fitur adalah klaim proyeknya masing-masing, cek sumbernya sebelum dipakai.</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('form[data-busy]').forEach(f => f.addEventListener('submit', () => {
+  const b = f.querySelector('button'); if (b) { b.disabled = true; b.textContent = f.dataset.busy; }
+}));
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard.writeText(b.dataset.copy || location.href); const t = b.textContent; b.textContent = 'Tersalin'; setTimeout(() => b.textContent = t, 1500);
+}));
+</script>
+</body></html>
+

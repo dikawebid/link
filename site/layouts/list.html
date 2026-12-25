@@ -1,0 +1,9 @@
+{{ define "main" }}
+<nav class="crumb"><a href="{{ "/" | relURL }}">Beranda</a> / <span>{{ .Title }}</span></nav>
+<section class="hero"><h1>{{ .Title }}</h1></section>
+{{ if eq .Kind "taxonomy" }}
+<div class="tags">{{ range .Data.Terms.ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a>{{ end }}</div>
+{{ else }}
+<div class="grid">{{ range .Pages.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+{{ end }}
+{{ end }}

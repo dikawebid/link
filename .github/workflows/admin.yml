@@ -1,0 +1,94 @@
+# Dipicu bot Telegram: /arsip, /pulihkan, /daftar_arsip.
+# Arsip menyembunyikan review dari situs tanpa menghapus filenya.
+name: Admin arsip
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "arsip, pulihkan, atau daftar"
+        required: true
+        type: choice
+        options: [arsip, pulihkan, daftar]
+      target:
+        description: "Slug review (mis. pectin) atau link repo"
+        required: false
+        type: string
+        default: ""
+      telegram_chat_id:
+        description: "Diisi otomatis oleh bot; kosongkan kalau dijalankan manual"
+        required: false
+        type: string
+        default: ""
+
+concurrency:
+  group: generate-review
+  cancel-in-progress: false
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Jalankan perintah
+        id: run
+        shell: bash
+        env:
+          ACTION: ${{ inputs.action }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          go build -o repo-review .
+          status=0
+          ./repo-review admin "$ACTION" "$TARGET" > message.txt || status=$?
+          cat message.txt
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Commit hasil
+        id: commit
+        env:
+          ACTION: ${{ inputs.action }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/content/repo
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Admin: $ACTION $TARGET"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Kabari Telegram
+        if: always() && inputs.telegram_chat_id != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ inputs.telegram_chat_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then echo "TELEGRAM_BOT_TOKEN kosong, lewati."; exit 0; fi
+          msg="$(cat message.txt 2>/dev/null)"
+          [ -n "$msg" ] || msg="Perintah gagal dijalankan. Detail: ${RUN_URL}"
+          curl -sS -f -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${msg}" \
+            --data-urlencode "disable_web_page_preview=true"
+
+  deploy:
+    needs: admin
+    if: needs.admin.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

@@ -1,0 +1,129 @@
+{{ define "main" }}
+{{ $f := partial "live.html" . }}
+<nav class="crumb"><a href="{{ "/" | relURL }}">Beranda</a> / {{ range first 1 (.GetTerms "categories") }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> / {{ end }}<span>{{ .Title }}</span></nav>
+
+<section class="hero">
+  <h1>{{ .Title }}</h1>
+  <p class="lead">{{ .Description }}</p>
+  <div class="tags">
+    {{ range .GetTerms "tags" }}<a class="chip" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+    {{ with .Params.difficulty }}<span class="chip alt">Instalasi: {{ . }}</span>{{ end }}
+    {{ if $f.gh_archived }}<span class="chip warn">Diarsipkan pemiliknya</span>{{ end }}
+    {{ if not $f.available }}<span class="chip warn">Sumber tidak ditemukan</span>{{ end }}
+  </div>
+  <div class="actions">
+    {{ with $f.url }}<a class="btn primary" href="{{ . }}" rel="noopener" target="_blank">{{ if eq $f.source "web" }}Buka situsnya{{ else }}Buka di {{ $f.label }}{{ end }}</a>{{ end }}
+    {{ with $f.homepage }}<a class="btn" href="{{ . }}" rel="noopener" target="_blank">Website</a>{{ end }}
+  </div>
+</section>
+
+{{ with .Params.media }}
+<section class="gallery" aria-label="Screenshot dan video">
+  <h2 class="h2">Tampilan</h2>
+  <div class="strip">
+  {{ range . }}
+    <figure>
+      {{ if eq .kind "image" }}<a href="{{ .url }}" target="_blank" rel="noopener"><img src="{{ .url }}" alt="{{ .alt }}" loading="lazy" decoding="async"></a>
+      {{ else if eq .kind "video" }}<video src="{{ .url }}" controls preload="metadata" playsinline></video>
+      {{ else if eq .kind "youtube" }}<iframe src="{{ .url }}" title="Video YouTube" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      {{ end }}
+      {{ with .alt }}<figcaption>{{ . }}</figcaption>{{ end }}
+    </figure>
+  {{ end }}
+  </div>
+  <p class="muted small">Gambar dan video dari {{ if eq $f.source "web" }}halaman aslinya{{ else }}README proyeknya{{ end }}.</p>
+</section>
+{{ end }}
+
+<div class="layout">
+<article>
+  {{ with .Params.verdict }}{{ if or .suitable_if .skip_if }}
+  <section class="verdict">
+    <h2 class="h2">Putusan singkat</h2>
+    <div class="two">
+      <div class="ok"><h3>Cocok kalau</h3><ul>{{ range .suitable_if }}<li>{{ . }}</li>{{ end }}</ul></div>
+      <div class="no"><h3>Lewati kalau</h3><ul>{{ range .skip_if }}<li>{{ . }}</li>{{ end }}</ul></div>
+    </div>
+  </section>
+  {{ end }}{{ end }}
+
+  <nav class="toc"><b>Di halaman ini</b>{{ .TableOfContents }}</nav>
+
+  <div class="prose">{{ .Content }}</div>
+
+  {{ with $f.history }}
+  <section class="sec" id="riwayat">
+    <h2>Riwayat perubahan</h2>
+    <ol class="history">
+      {{ range $i, $h := . }}
+      {{ if eq $i 10 }}</ol><details><summary>Lihat riwayat lebih lama</summary><ol class="history">{{ end }}
+      <li><time datetime="{{ $h.date }}">{{ time.Format ":date_medium" $h.date }}</time>
+        <ul>{{ range $h.changes }}<li>{{ if eq .field "content" }}Isi halaman berubah{{ else if .from }}<b>{{ .label }}</b> {{ .from }} → {{ .to }}{{ else }}<b>{{ .label }}</b> {{ .to }}{{ end }}</li>{{ end }}</ul>
+      </li>
+      {{ end }}
+    </ol>{{ if gt (len .) 10 }}</details>{{ end }}
+    <p class="muted small">Dicek otomatis setiap hari. Stars dan forks dicatat di sini kalau naik atau turun minimal 5% atau 100.</p>
+  </section>
+  {{ end }}
+
+  <section class="sec" id="sumber">
+    <h2>Sumber</h2>
+    <ul>
+      {{ with $f.url }}<li><a href="{{ . }}" rel="noopener" target="_blank">{{ if eq $f.source "web" }}Halaman asli ({{ $f.name }}){{ else }}{{ $f.name }} di {{ $f.label }}{{ end }}</a></li>{{ end }}
+      {{ with .Params.repo.readme_url }}{{ if ne $f.source "web" }}<li><a href="{{ . }}" rel="noopener" target="_blank">README</a></li>{{ end }}{{ end }}
+      {{ with $f.homepage }}<li><a href="{{ . }}" rel="noopener" target="_blank">Website proyek</a></li>{{ end }}
+    </ul>
+    <p class="muted small">Ditulis dengan AI{{ with .Params.model }} ({{ . }}){{ end }} pada {{ .Date | time.Format ":date_long" }}.</p>
+  </section>
+
+  {{ with site.Params.giscus }}{{ if and .repo .repoId .categoryId }}
+  <section class="sec comments" id="komentar">
+    <h2>Komentar</h2>
+    <p class="muted small">Masuk dengan akun GitHub untuk berkomentar.</p>
+    <script src="https://giscus.app/client.js"
+      data-repo="{{ .repo }}" data-repo-id="{{ .repoId }}"
+      data-category="{{ .category | default "Announcements" }}" data-category-id="{{ .categoryId }}"
+      data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0"
+      data-input-position="top" data-theme="preferred_color_scheme" data-lang="{{ .lang | default "id" }}"
+      data-loading="lazy" crossorigin="anonymous" async></script>
+    <noscript>Aktifkan JavaScript untuk melihat komentar.</noscript>
+  </section>
+  {{ end }}{{ end }}
+</article>
+
+<aside>
+  <div class="box">
+    <h2 class="h3">Fakta cepat</h2>
+    <table class="facts">
+      <tr><th>Sumber</th><td>{{ $f.label }}</td></tr>
+      <tr><th>{{ if eq $f.source "web" }}Halaman{{ else }}Repo{{ end }}</th><td>{{ $f.name }}</td></tr>
+      {{ if $f.counts }}
+      <tr><th>Stars</th><td>★ {{ lang.FormatNumber 0 $f.stars }}</td></tr>
+      <tr><th>Forks</th><td>{{ lang.FormatNumber 0 $f.forks }}</td></tr>
+      {{ end }}
+      {{ with $f.language }}<tr><th>Bahasa</th><td>{{ . }}</td></tr>{{ end }}
+      {{ with $f.license }}<tr><th>Lisensi</th><td>{{ . }}</td></tr>{{ end }}
+      {{ range first 1 (.GetTerms "categories") }}<tr><th>Kategori</th><td>{{ .LinkTitle }}</td></tr>{{ end }}
+      {{ with .Params.difficulty }}<tr><th>Instalasi</th><td>{{ . }}</td></tr>{{ end }}
+      {{ if $f.counts }}
+      {{ with $f.created }}<tr><th>Dibuat</th><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+      {{ with $f.pushed }}<tr><th>Update terakhir</th><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+      <tr><th>Rilis</th><td>{{ with $f.release }}{{ . }}{{ else }}Belum ada rilis resmi{{ end }}</td></tr>
+      {{ end }}
+      {{ if $f.gh_archived }}<tr><th>Status</th><td>Diarsipkan pemiliknya (hanya baca)</td></tr>{{ end }}
+      {{ if not $f.available }}<tr><th>Status</th><td>Tidak ditemukan atau privat</td></tr>{{ end }}
+      {{ with $f.content_changed }}<tr><th>Isi halaman berubah</th><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+      {{ range .Params.facts }}<tr><th>{{ .label }}</th><td>{{ .value }}</td></tr>{{ end }}
+      {{ with $f.updated }}<tr><th>Diperbarui</th><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+    </table>
+    {{ if and (not $f.counts) (ne $f.source "web") }}<p class="note">Stars, forks dan tanggal belum terbaca dari {{ $f.label }}. Cek harian akan mengisinya.</p>{{ end }}
+  </div>
+  {{ with first 3 (site.RegularPages.Related .) }}
+  <div class="box">
+    <h2 class="h3">Repo terkait</h2>
+    {{ range . }}{{ $o := partial "live.html" . }}<a class="mini" href="{{ .RelPermalink }}"><b>{{ .Title }}</b><span>{{ .Description }}</span>{{ if $o.counts }}<small>★ {{ lang.FormatNumber 0 $o.stars }}</small>{{ end }}</a>{{ end }}
+  </div>
+  {{ end }}
+</aside>
+</div>
+{{ end }}

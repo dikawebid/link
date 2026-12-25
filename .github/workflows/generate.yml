@@ -1,0 +1,138 @@
+# Jalankan dari tab Actions > "Buat review" > Run workflow, lalu tempel link repo.
+# AI dipanggil dengan secret/variable repo ini (lihat README), hasilnya
+# di-commit sebagai markdown ke site/content/repo/, lalu situs di-deploy ulang.
+name: Buat review
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_url:
+        description: "Link repo (GitHub, GitLab, Codeberg) atau halaman web; boleh beberapa, pisahkan spasi"
+        required: true
+        type: string
+      force:
+        description: "Tulis ulang kalau review sudah ada"
+        required: false
+        type: boolean
+        default: false
+      telegram_chat_id:
+        description: "Diisi otomatis oleh bot Telegram; kosongkan kalau dijalankan manual"
+        required: false
+        type: string
+        default: ""
+
+concurrency:
+  group: generate-review
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      written: ${{ steps.gen.outputs.written }}
+      existing: ${{ steps.gen.outputs.existing }}
+      gen_ok: ${{ steps.gen.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Tulis review dengan AI
+        id: gen
+        # Kalau satu link gagal, review lain yang berhasil tetap di-commit.
+        continue-on-error: true
+        shell: bash
+        env:
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          OPENAI_JSON_MODE: ${{ vars.OPENAI_JSON_MODE }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # Token bawaan Actions, cukup untuk membaca repo publik dengan batas lebih longgar.
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO_URLS: ${{ inputs.repo_url }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -f   # jangan perlakukan isi input sebagai pola file
+          if [ -z "$OPENAI_BASE_URL" ] || [ -z "$OPENAI_MODEL" ]; then
+            echo "::error::Isi variable OPENAI_BASE_URL dan OPENAI_MODEL di Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          go build -o repo-review .
+          flags=""
+          if [ "$FORCE" = "true" ]; then flags="-force"; fi
+          status=0
+          ./repo-review gen -out site/content/repo $flags $REPO_URLS 2>&1 | tee gen.log || status=$?
+          # Slug halaman untuk pesan Telegram
+          echo "written=$(sed -n 's#^ditulis: .*/\([^/]*\)\.md$#\1#p' gen.log | xargs)" >> "$GITHUB_OUTPUT"
+          echo "existing=$(sed -n 's#^lewati .*: sudah ada di .*/\([^/]*\)\.md .*#\1#p' gen.log | xargs)" >> "$GITHUB_OUTPUT"
+          exit $status
+
+      - name: Commit hasil
+        id: commit
+        env:
+          REPO_URLS: ${{ inputs.repo_url }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/content/repo site/data/repos
+          if git diff --cached --quiet; then
+            echo "Tidak ada review baru."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Review: $REPO_URLS"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # Push dari token bawaan Actions tidak memicu workflow lain,
+  # jadi deploy dipanggil langsung dari sini.
+  deploy:
+    needs: generate
+    if: needs.generate.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+
+  # Kabari bot Telegram (hanya kalau workflow dipicu dari bot).
+  notify:
+    needs: [generate, deploy]
+    if: always() && inputs.telegram_chat_id != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kirim pesan Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ inputs.telegram_chat_id }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          WRITTEN: ${{ needs.generate.outputs.written }}
+          EXISTING: ${{ needs.generate.outputs.existing }}
+          GEN_OK: ${{ needs.generate.outputs.gen_ok }}
+          GENERATE_RESULT: ${{ needs.generate.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then echo "TELEGRAM_BOT_TOKEN kosong, lewati."; exit 0; fi
+          base="${PAGE_URL:-${SITE_URL:-https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/}}"
+          base="${base%/}/"
+          msg=""
+          for s in $WRITTEN; do msg="${msg}Review baru: ${base}review/${s}/"$'\n'; done
+          for s in $EXISTING; do msg="${msg}Sudah ada: ${base}review/${s}/ (kirim lagi dengan /force untuk tulis ulang)"$'\n'; done
+          if [ "$GENERATE_RESULT" != "success" ] || [ "$GEN_OK" != "true" ]; then
+            msg="${msg}Ada link yang gagal diproses. Detail: ${RUN_URL}"$'\n'
+          fi
+          if [ -n "$WRITTEN" ] && [ "$DEPLOY_RESULT" != "success" ]; then
+            msg="${msg}Review sudah di-commit, tapi deploy situs gagal. Detail: ${RUN_URL}"$'\n'
+          fi
+          [ -n "$msg" ] || msg="Selesai, tapi tidak ada review yang ditulis. Detail: ${RUN_URL}"
+          curl -sS -f -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${msg}" \
+            --data-urlencode "disable_web_page_preview=true"

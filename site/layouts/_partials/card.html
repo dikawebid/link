@@ -1,0 +1,6 @@
+{{ $f := partial "live.html" . }}
+<a class="card" href="{{ .RelPermalink }}">
+  <div class="card-top"><b>{{ .Title }}</b>{{ with .Params.categories }}<span class="chip">{{ index . 0 }}</span>{{ end }}</div>
+  <p>{{ .Description }}</p>
+  <div class="meta">{{ $f.name }}{{ if ne $f.source "github" }} · {{ $f.label }}{{ end }}{{ if $f.counts }} · ★ {{ lang.FormatNumber 0 $f.stars }}{{ end }}{{ with $f.license }} · {{ . }}{{ end }}</div>
+</a>

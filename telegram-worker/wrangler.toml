@@ -1,0 +1,31 @@
+name = "repo-review-telegram"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Ganti dengan repo situs kamu
+GITHUB_REPO = "dikawebid/link"
+GITHUB_BRANCH = "main"
+WORKFLOW_FILE = "generate.yml"
+ADMIN_WORKFLOW_FILE = "admin.yml"
+# Alamat situs GitHub Pages, ditampilkan di form setelah kirim
+SITE_URL = "https://dika.web.id/link/"
+SITE_NAME = "Repo Review"
+# Opsional: chat id Telegram yang juga dikabari untuk kiriman dari form
+FORM_NOTIFY_CHAT_ID = ""
+
+# Batas percobaan form: 5 kiriman per menit per IP (Cloudflare Rate Limiting, gratis).
+# Kalau blok ini ditolak wrangler versimu, hapus saja: Worker memakai batas cadangan di memori.
+[[ratelimits]]
+name = "FORM_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Secret, isi dengan:
+#   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put FORM_PASSWORD             (form web)
+#   npx wrangler secret put TELEGRAM_WEBHOOK_SECRET   (bot Telegram)
+#   npx wrangler secret put ALLOWED_CHAT_IDS          (bot Telegram)

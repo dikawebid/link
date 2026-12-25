@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ if .IsHome }}{{ site.Title }}: katalog review repo{{ else }}{{ .Title }}{{ with .Description }}: {{ . }}{{ end }} · {{ site.Title }}{{ end }}</title>
+<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
+<meta property="og:title" content="{{ .Title }}">
+<meta property="og:description" content="{{ with .Params.lede }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="stylesheet" href="{{ "style.css" | relURL }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="{{ "/" | relURL }}">{{ site.Title }}</a>
+    <nav><a href="{{ "/" | relURL }}">Katalog</a><a href="{{ "/categories/" | relURL }}">Kategori</a></nav>
+  </div>
+</header>
+<main class="wrap">
+{{ block "main" . }}{{ end }}
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>{{ site.Title }} · Review ditulis dengan bantuan AI dari README dan data GitHub. Angka benchmark dan klaim fitur adalah klaim proyeknya masing-masing, cek sumbernya sebelum dipakai.</p>
+  </div>
+</footer>
+</body>
+</html>

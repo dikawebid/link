@@ -1,0 +1,13 @@
+{{ define "main" }}
+<section class="hero">
+  <h1>Review repo open-source, langsung ke intinya</h1>
+  <p class="lead">{{ site.Params.description }}</p>
+</section>
+{{ $repos := where site.RegularPages "Section" "repo" }}
+{{ with site.Taxonomies.categories }}
+<div class="tags">{{ range .ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a>{{ end }}</div>
+{{ end }}
+<h2 class="h2">Katalog</h2>
+{{ if not $repos }}<p class="muted">Belum ada review. Tambahkan dengan <code>repo-review gen &lt;link-repo&gt;</code>.</p>{{ end }}
+<div class="grid">{{ range $repos.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+{{ end }}

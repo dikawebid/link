@@ -1,0 +1,51 @@
+# baseURL diisi saat build oleh .github/workflows/deploy.yml (alamat GitHub Pages)
+baseURL = "http://localhost:1313/"
+defaultContentLanguage = "id"
+title = "Repo Review"
+enableRobotsTXT = true
+
+[languages.id]
+  locale = "id-ID"
+  label = "Bahasa Indonesia"
+
+[params]
+  description = "Katalog review repo open-source: cocok buat siapa, fitur, cara install, plus minus dan alternatifnya."
+
+  # Komentar dengan login GitHub (giscus). Kosong = kolom komentar tidak tampil.
+  # Isi dari https://giscus.app setelah Discussions diaktifkan (lihat README).
+  [params.giscus]
+    repo = ""          # mis. "ferdhika/link"
+    repoId = ""
+    category = "Announcements"
+    categoryId = ""
+    lang = "id"
+
+[taxonomies]
+  category = "categories"
+  tag = "tags"
+
+[permalinks.page]
+  repo = "/review/:slug/"
+
+[permalinks.section]
+  repo = "/review/"
+
+[markup.goldmark.parser.attribute]
+  block = true
+  title = true
+
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 2
+  ordered = true
+
+[related]
+  includeNewer = true
+  threshold = 1
+  toLower = true
+  [[related.indices]]
+    name = "categories"
+    weight = 100
+  [[related.indices]]
+    name = "tags"
+    weight = 50

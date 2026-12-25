@@ -1,0 +1,207 @@
+{
+  "title": "Pectin",
+  "tagline": "Jalankan macOS langsung di Raspberry Pi 5, Compute Module 5 dan Raspberry Pi 500+, tanpa mesin virtual.",
+  "summary": "Pectin adalah proyek open-source eksperimental yang membuat macOS berjalan native di Raspberry Pi. macOS dipasang di drive tersendiri, jadi Raspberry Pi OS kamu tidak tersentuh dan kembali ke sistem lama cukup dengan mencabut drive-nya. Hasil uji di README mencakup macOS 27.2.1 (26B131), lengkap dengan grafis Metal, dua layar, Wi-Fi, Bluetooth sampai GPIO.",
+  "category": "Sistem & HP",
+  "tags": [
+    "Gratis, open-source",
+    "Tanpa API key",
+    "Eksperimental",
+    "Butuh Mac Apple silicon"
+  ],
+  "difficulty": "Teknis",
+  "verdict": {
+    "suitable_if": [
+      "Kamu punya Raspberry Pi 5, CM5 atau Pi 500+ dan suka ngoprek",
+      "Kamu punya Mac Apple silicon untuk menyiapkan drive",
+      "Kamu penasaran macOS di hardware ARM kecil, termasuk akses GPIO"
+    ],
+    "skip_if": [
+      "Kamu butuh komputer harian yang stabil",
+      "Kamu tidak punya Mac Apple silicon",
+      "Kamu butuh Apple Pay, media berproteksi FairPlay atau fitur Neural Engine"
+    ]
+  },
+  "audience": [
+    "Penghobi Raspberry Pi yang ingin mencoba desktop macOS di papan kecil",
+    "Pembuat proyek elektronik yang ingin GPIO, I²C dan SPI dari macOS",
+    "Developer yang tertarik pada porting kernel dan driver Apple ke hardware lain"
+  ],
+  "features": [
+    {
+      "name": "Native, bukan VM.",
+      "desc": "macOS berjalan langsung di hardware Pi dari drive sendiri."
+    },
+    {
+      "name": "Grafis Metal.",
+      "desc": "Desktop dengan akselerasi GPU VideoCore VII, menurut proyeknya sampai 120 fps di layar refresh tinggi. Kompatibilitas aplikasi Metal masih bervariasi."
+    },
+    {
+      "name": "Dua layar.",
+      "desc": "Contoh di README: 4K 60 Hz dan 1440p 144 Hz sekaligus, plus hot-plug."
+    },
+    {
+      "name": "Jaringan lengkap.",
+      "desc": "Wi-Fi WPA2 dan WPA3, Bluetooth, Gigabit Ethernet dan SSH."
+    },
+    {
+      "name": "Pin 40 GPIO.",
+      "desc": "Input, output, pull resistor dan interrupt sudah jalan. UART0, I²C1 dan SPI0 tersedia, sisanya masih dikerjakan."
+    },
+    {
+      "name": "Boot dari mana saja.",
+      "desc": "USB SSD, NVMe (di atas 500 MB/s lewat PCIe HAT di Pi 5) atau microSD."
+    },
+    {
+      "name": "Pendinginan otomatis.",
+      "desc": "CPU 1,5 sampai 2,4 GHz sesuai beban, kipas mengikuti pengaturan Raspberry Pi, suhu terbaca di Stats."
+    }
+  ],
+  "specs": [
+    {
+      "label": "Raspberry Pi 5",
+      "value": "Diuji dengan RAM 8 GB, boot dari USB SSD atau microSD"
+    },
+    {
+      "label": "Compute Module 5",
+      "value": "Di CM5 IO Board, RAM 4 GB, boot dari NVMe atau USB SSD"
+    },
+    {
+      "label": "Raspberry Pi 500+",
+      "value": "RAM 16 GB, boot dari NVMe internal, SD di pembaca USB atau USB SSD"
+    },
+    {
+      "label": "Drive",
+      "value": "Minimal 32 GB, seluruh isinya akan dihapus"
+    },
+    {
+      "label": "Komputer penyiap",
+      "value": "Mac dengan Apple silicon"
+    },
+    {
+      "label": "Versi macOS diuji",
+      "value": "macOS 27.2.1 (26B131)"
+    },
+    {
+      "label": "Belum didukung",
+      "value": "Apple Pay, FairPlay, Secure Enclave, Neural Engine"
+    }
+  ],
+  "specs_note": "Status fitur diambil dari tabel di README. Beberapa fitur (kamera, Wi-Fi, boot CM5 dari USB) ditandai proyeknya sebagai didemokan di build sebelumnya. Audio HDMI, Safari dan aplikasi Metal masih parsial.",
+  "pricing": {
+    "free": true,
+    "needs_api_key": false,
+    "text": "Pectin gratis dan open-source. Kode aslinya berlisensi MIT, sedangkan komponen pihak ketiga punya ketentuan sendiri. macOS diunduh installer dari server Apple. Biaya nyatanya ada di hardware: papan Raspberry Pi yang didukung, drive minimal 32 GB, dan Mac Apple silicon untuk menyiapkannya."
+  },
+  "install_steps": [
+    {
+      "title": "Siapkan perangkat",
+      "detail": "Papan yang didukung, Mac Apple silicon, dan USB drive, NVMe SSD atau kartu SD minimal 32 GB yang boleh dihapus.",
+      "command": ""
+    },
+    {
+      "title": "Baca panduan installer",
+      "detail": "Panduan ada di tools/prepare/README.md di repo. Persiapan menghapus seluruh isi drive.",
+      "command": ""
+    },
+    {
+      "title": "Tulis drive dari Mac",
+      "detail": "Installer mengunduh macOS dari Apple, memeriksanya, lalu menulis drive.",
+      "command": "./pectin-prepare"
+    },
+    {
+      "title": "Pasang dan nyalakan",
+      "detail": "Colok drive ke Pi lalu nyalakan. Startup pertama bisa sekitar 15 menit.",
+      "command": ""
+    }
+  ],
+  "pros": [
+    "Native di hardware, bukan emulasi atau VM",
+    "Gampang dibatalkan: cabut drive, Pi kembali ke sistem lama",
+    "Fitur sudah cukup luas: Metal, dua layar, Wi-Fi, Bluetooth, NVMe, GPIO",
+    "Installer satu perintah dengan pilihan bawaan yang sederhana",
+    "Kode asli berlisensi MIT dan dikembangkan bersama Project Malum"
+  ],
+  "cons": [
+    "Masih eksperimental, belum ada rilis resmi yang disebut di README",
+    "Wajib punya Mac Apple silicon untuk menyiapkan drive",
+    "Audio HDMI, Safari dan aplikasi Metal masih parsial, jendela besar bisa patah-patah",
+    "Bluetooth kadang butuh beberapa kali dicoba untuk menyala",
+    "Fitur yang butuh Secure Enclave dan Neural Engine tidak jalan"
+  ],
+  "security_notes": [
+    "Persiapan menghapus seluruh isi drive tujuan. Pastikan drive yang dipilih benar.",
+    "Fitur keamanan yang bergantung pada Secure Enclave tidak tersedia, jadi jangan simpan data sensitif dengan asumsi perlindungan setara Mac asli.",
+    "Proyek ini independen dan tidak berafiliasi dengan Apple. Cek sendiri ketentuan lisensi macOS sebelum memakainya.",
+    "Baca skrip installer sebelum menjalankannya, seperti untuk proyek eksperimental lain."
+  ],
+  "alternatives": [
+    {
+      "name": "Project Malum",
+      "desc": "Proyek saudara dengan tujuan sama. Menurut README, Malum memberi lebih banyak opsi untuk disetel, sedangkan Pectin memilihkan default.",
+      "url": "https://github.com/Cam396/ProjectMalum"
+    },
+    {
+      "name": "Raspberry Pi OS",
+      "desc": "Sistem resmi untuk Raspberry Pi, jauh lebih stabil untuk dipakai harian.",
+      "url": ""
+    },
+    {
+      "name": "Mac Apple silicon",
+      "desc": "Kalau yang kamu butuhkan macOS yang lengkap dan stabil, Mac aslinya tetap pilihan yang aman.",
+      "url": ""
+    }
+  ],
+  "conclusion": "Pectin adalah salah satu proyek Raspberry Pi paling menarik: macOS dengan grafis Metal, dua layar dan GPIO di papan seukuran telapak tangan. Karena masih eksperimental dan butuh Mac Apple silicon untuk persiapan, ini cocoknya untuk ngoprek dan eksperimen, bukan komputer kerja harian. Kalau kamu punya drive cadangan, mencobanya cukup aman karena sistem lama tidak tersentuh.",
+  "faq": [
+    {
+      "q": "Apakah Pectin pakai mesin virtual?",
+      "a": "Tidak. macOS berjalan langsung di hardware Raspberry Pi dari drive tersendiri."
+    },
+    {
+      "q": "Bisa disiapkan dari Windows atau Linux?",
+      "a": "Menurut README, kamu butuh Mac Apple silicon untuk menjalankan installer."
+    },
+    {
+      "q": "Kalau tidak cocok, bagaimana kembali ke Raspberry Pi OS?",
+      "a": "Cabut drive macOS. Karena macOS punya drive sendiri, sistem lama tetap utuh."
+    },
+    {
+      "q": "Bedanya dengan Project Malum apa?",
+      "a": "Tujuannya sama dan keduanya berbagi kode. Malum memberi lebih banyak pengaturan, Pectin lebih sederhana dengan default yang sudah dipilihkan. Keduanya bisa dicoba di drive berbeda."
+    },
+    {
+      "q": "Apa yang belum bisa?",
+      "a": "Apple Pay, media berproteksi FairPlay, fitur lain yang butuh Secure Enclave, dan Neural Engine."
+    }
+  ],
+  "quick_facts": [
+    {
+      "label": "Lisensi",
+      "value": "MIT untuk kode asli Pectin"
+    },
+    {
+      "label": "Biaya",
+      "value": "Gratis, tanpa API key"
+    },
+    {
+      "label": "Board",
+      "value": "Pi 5, CM5, Pi 500+"
+    },
+    {
+      "label": "macOS diuji",
+      "value": "27.2.1 (26B131)"
+    }
+  ],
+  "model": "Claude, menggantikan AI yang dikonfigurasi",
+  "repo": {
+    "owner": "Cosmo",
+    "name": "pectin",
+    "full_name": "Cosmo/pectin",
+    "html_url": "https://github.com/Cosmo/pectin",
+    "readme_url": "https://github.com/Cosmo/pectin/blob/HEAD/README.md",
+    "meta_available": false,
+    "checked_at": "2026-12-24T16:44:20Z"
+  },
+  "generated_at": "2026-12-24T16:44:20Z"
+}
