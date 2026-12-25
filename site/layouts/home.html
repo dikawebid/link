@@ -10,9 +10,10 @@
 {{ end }}
 <div class="cat-head">
   <h2 class="h2">Katalog</h2>
-  {{ if gt (len $repos) 1 }}
+  {{ if $repos }}
   {{/* Tanpa JavaScript, urutan bawaan (terbaru diulas) tetap tampil dan bar ini tersembunyi. */}}
   <div class="sortbar" id="sortbar" hidden>
+    <input type="search" id="q" placeholder="Cari review..." aria-label="Cari review" autocomplete="off">
     <label>Urutkan
       <select id="sort">
         <option value="baru">Terbaru diulas</option>
@@ -33,19 +34,28 @@
   {{ end }}
 </div>
 {{ if not $repos }}<p class="muted">Belum ada review. Tambahkan dengan <code>repo-review gen &lt;link-repo&gt;</code>.</p>{{ end }}
+<p class="muted" id="kosong" hidden>Tidak ada review yang cocok.</p>
 <div class="grid" id="katalog">{{ range $repos.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
-{{ if gt (len $repos) 1 }}
+{{ if $repos }}
 <script>
 (function () {
   var bar = document.getElementById("sortbar"), grid = document.getElementById("katalog");
   if (!bar || !grid) return;
   var sort = document.getElementById("sort"), cat = document.getElementById("cat");
+  var search = document.getElementById("q"), empty = document.getElementById("kosong");
   var cards = [].slice.call(grid.querySelectorAll(".card")), views = {};
   var endpoint = {{ $endpoint }};
   function num(c, k) { var n = parseFloat(c.getAttribute("data-" + k)); return isNaN(n) ? 0 : n; }
+  // Huruf kecil tanpa tanda aksen, supaya "café" cocok dengan "cafe".
+  function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function matches(c, words) {
+    var hay = norm(c.getAttribute("data-search"));
+    return words.every(function (w) { return hay.indexOf(w) !== -1; });
+  }
   function has(sel, v) { return [].some.call(sel.options, function (o) { return o.value === v; }); }
   function apply() {
-    var s = sort.value, k = cat ? cat.value : "";
+    var s = sort.value, k = cat ? cat.value : "", text = search ? search.value.trim() : "";
+    var words = norm(text).split(/\s+/).filter(Boolean);
     var list = cards.slice();
     if (s !== "baru") list.sort(function (a, b) {
       var d = s === "stars" ? num(b, "stars") - num(a, "stars")
@@ -53,10 +63,17 @@
         : (views[b.getAttribute("data-slug")] || 0) - (views[a.getAttribute("data-slug")] || 0);
       return d || cards.indexOf(a) - cards.indexOf(b);
     });
-    list.forEach(function (c) { c.hidden = !!k && c.getAttribute("data-cat") !== k; grid.appendChild(c); });
+    var shown = 0;
+    list.forEach(function (c) {
+      c.hidden = (!!k && c.getAttribute("data-cat") !== k) || !matches(c, words);
+      if (!c.hidden) shown++;
+      grid.appendChild(c);
+    });
+    if (empty) empty.hidden = shown > 0;
     var q = new URLSearchParams(location.search);
     if (s === "baru") q.delete("urut"); else q.set("urut", s);
     if (k) q.set("kategori", k); else q.delete("kategori");
+    if (text) q.set("q", text); else q.delete("q");
     var qs = q.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
@@ -65,6 +82,10 @@
   if (cat && q.get("kategori") && has(cat, q.get("kategori"))) cat.value = q.get("kategori");
   sort.addEventListener("change", apply);
   if (cat) cat.addEventListener("change", apply);
+  if (search) {
+    if (q.get("q")) search.value = q.get("q");
+    search.addEventListener("input", apply);
+  }
   bar.hidden = false;
   apply();
   if (!endpoint) return;

@@ -1,0 +1,64 @@
+package main
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// TestSiteBuildUnderSubpath builds the Hugo site the way deploy.yml does, under a
+// sub path (like dika.web.id/link/), and checks that internal links stay inside it
+// and that the home page carries what the sort/filter script needs.
+// Skipped when hugo is not installed.
+func TestSiteBuildUnderSubpath(t *testing.T) {
+	hugo, err := exec.LookPath("hugo")
+	if err != nil {
+		t.Skip("hugo tidak terpasang")
+	}
+	out := t.TempDir()
+	cmd := exec.Command(hugo, "--minify", "--source", "site", "--destination", out,
+		"--cacheDir", t.TempDir(), "--baseURL", "https://example.org/sub/")
+	if b, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("hugo gagal: %v\n%s", err, b)
+	}
+	defer os.RemoveAll(filepath.Join("site", "resources"))
+
+	hrefRe := regexp.MustCompile(`(?:href|src)="?(/[^"\s>]*)`)
+	err = filepath.Walk(out, func(p string, info os.FileInfo, err error) error {
+		if err != nil || info.IsDir() || !strings.HasSuffix(p, ".html") {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		for _, m := range hrefRe.FindAllStringSubmatch(string(b), -1) {
+			if !strings.HasPrefix(m[1], "/sub/") {
+				rel, _ := filepath.Rel(out, p)
+				t.Errorf("%s: link %q keluar dari /sub/", rel, m[1])
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	home, err := os.ReadFile(filepath.Join(out, "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := string(home)
+	for _, want := range []string{"id=sortbar", "id=katalog", "id=sort", "id=q", "id=kosong", "data-search=", "data-slug=", "data-stars=", "data-pushed=", "data-cat="} {
+		if !strings.Contains(h, want) {
+			t.Errorf("halaman depan tidak memuat %q", want)
+		}
+	}
+	// Without [params.views] endpoint the "most read" option must not render.
+	if strings.Contains(h, "Paling banyak dibaca") {
+		t.Error(`pilihan "Paling banyak dibaca" tampil padahal endpoint kosong`)
+	}
+}

@@ -1,6 +1,7 @@
 {{ $f := partial "live.html" . }}
+{{- $words := slice .Title .Description $f.name $f.language }}{{ range .Params.categories }}{{ $words = $words | append . }}{{ end }}{{ range .Params.tags }}{{ $words = $words | append . }}{{ end }}{{ with .Params.repo }}{{ range .topics }}{{ $words = $words | append . }}{{ end }}{{ end }}
 {{- $cat := "" }}{{ range first 1 (.GetTerms "categories") }}{{ $cat = path.Base .RelPermalink }}{{ end -}}
-<a class="card" href="{{ .RelPermalink }}" data-slug="{{ .File.ContentBaseName }}" data-stars="{{ if $f.counts }}{{ $f.stars | default 0 }}{{ else }}-1{{ end }}" data-date="{{ .Date.Unix }}" data-pushed="{{ with $f.pushed }}{{ (time .).Unix }}{{ else }}0{{ end }}" data-cat="{{ $cat }}">
+<a class="card" href="{{ .RelPermalink }}" data-slug="{{ .File.ContentBaseName }}" data-stars="{{ if $f.counts }}{{ $f.stars | default 0 }}{{ else }}-1{{ end }}" data-date="{{ .Date.Unix }}" data-pushed="{{ with $f.pushed }}{{ (time .).Unix }}{{ else }}0{{ end }}" data-cat="{{ $cat }}" data-search="{{ delimit $words " " | lower }}">
   <div class="card-top"><b>{{ .Title }}</b>{{ with .Params.categories }}<span class="chip">{{ index . 0 }}</span>{{ end }}</div>
   <p>{{ .Description }}</p>
   <div class="meta">{{ $f.name }}{{ if ne $f.source "github" }} · {{ $f.label }}{{ end }}{{ if $f.counts }} · ★ {{ lang.FormatNumber 0 $f.stars }}{{ end }}{{ with $f.license }} · {{ . }}{{ end }}<span class="views" hidden></span></div>

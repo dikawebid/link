@@ -16,8 +16,8 @@
 <body>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="{{ "/" | relURL }}">{{ site.Title }}</a>
-    <nav><a href="{{ "/" | relURL }}">Katalog</a><a href="{{ "/categories/" | relURL }}">Kategori</a></nav>
+    <a class="brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    <nav><a href="{{ site.Home.RelPermalink }}">Katalog</a><a href="{{ "categories/" | relURL }}">Kategori</a></nav>
   </div>
 </header>
 <main class="wrap">

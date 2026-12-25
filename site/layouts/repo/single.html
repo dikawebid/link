@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ $f := partial "live.html" . }}
-<nav class="crumb"><a href="{{ "/" | relURL }}">Beranda</a> / {{ range first 1 (.GetTerms "categories") }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> / {{ end }}<span>{{ .Title }}</span></nav>
+<nav class="crumb"><a href="{{ site.Home.RelPermalink }}">Beranda</a> / {{ range first 1 (.GetTerms "categories") }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> / {{ end }}<span>{{ .Title }}</span></nav>
 
 <section class="hero">
   <h1>{{ .Title }}</h1>

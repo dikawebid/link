@@ -15,7 +15,7 @@ Panduan pasang langkah demi langkah untuk dikawebid/link dan dika.web.id/link: [
 | Generator review | Go 1.22, hanya pustaka standar (tanpa dependensi luar) | Perintah `gen` (tulis review), `refresh` (cek harian), `admin` (arsip) dan `serve` (versi web lama) |
 | AI | API chat yang kompatibel dengan OpenAI (`/chat/completions`) | Menulis isi review dari README dan data repo; bisa OpenAI, OpenRouter, vLLM, 9router atau server lain yang sejenis |
 | Sumber data | API GitHub, API GitLab, API Gitea/Forgejo (Codeberg), halaman web biasa | Metadata repo (stars, forks, lisensi, rilis), README, gambar dan video untuk galeri |
-| Situs | Hugo 0.172 (situs statis), HTML, CSS dan sedikit JavaScript tanpa framework | Halaman katalog, halaman review, kategori, urutan katalog |
+| Situs | Hugo 0.172 (situs statis), HTML, CSS dan sedikit JavaScript tanpa framework | Halaman katalog, halaman review, kategori, pencarian dan urutan katalog |
 | Otomatisasi | GitHub Actions: `generate.yml`, `deploy.yml`, `refresh.yml`, `admin.yml` | Buat review, deploy situs, cek harian jam 01.17 WIB, arsip dan pulihkan |
 | Hosting situs | GitHub Pages dengan domain sendiri (`dika.web.id/link/`) | Menyajikan situs statis hasil build Hugo |
 | Bot, form, penghitung baca | Cloudflare Workers (JavaScript biasa, tanpa dependensi npm), dipasang dengan `wrangler` | Bot Telegram, form web berpassword, penghitung baca (`/hit`, `/views`) |
@@ -68,9 +68,9 @@ Isi review (teks AI) tidak ditulis ulang otomatis; pakai `gen -force` atau `/for
 GitHub mematikan workflow terjadwal di repo publik yang 60 hari tidak ada aktivitas. Commit dari cek harian biasanya
 cukup menjaganya tetap aktif; kalau berhenti, aktifkan lagi di tab Actions.
 
-### Urutan katalog dan penghitung baca
+### Pencarian, urutan katalog dan penghitung baca
 
-Halaman depan punya pilihan urutan (terbaru diulas, stars terbanyak, baru diupdate, paling banyak dibaca) dan filter kategori.
+Halaman depan punya kotak cari (judul, ringkasan, repo, bahasa, kategori, tag, topik; disaring langsung di browser), pilihan urutan (terbaru diulas, stars terbanyak, baru diupdate, paling banyak dibaca) dan filter kategori.
 "Paling banyak dibaca" memakai penghitung di Cloudflare Worker (`telegram-worker/src/views.js`, KV `VIEWS`) dan baru tampil
 kalau `[params.views] endpoint` di `site/hugo.toml` diisi alamat Worker. Cara pasang ada di `docs/PANDUAN.md` bagian 8b.
 

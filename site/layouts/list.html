@@ -1,5 +1,5 @@
 {{ define "main" }}
-<nav class="crumb"><a href="{{ "/" | relURL }}">Beranda</a> / <span>{{ .Title }}</span></nav>
+<nav class="crumb"><a href="{{ site.Home.RelPermalink }}">Beranda</a> / <span>{{ .Title }}</span></nav>
 <section class="hero"><h1>{{ .Title }}</h1></section>
 {{ if eq .Kind "taxonomy" }}
 <div class="tags">{{ range .Data.Terms.ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a>{{ end }}</div>

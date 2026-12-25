@@ -18,7 +18,7 @@ Urutan yang disarankan: langkah 1 sampai 5 dulu sampai situs tampil dan review p
 | Generator review | Go 1.22, hanya pustaka standar (tanpa dependensi luar) | Perintah `gen` (tulis review), `refresh` (cek harian), `admin` (arsip) dan `serve` (versi web lama) |
 | AI | API chat yang kompatibel dengan OpenAI (`/chat/completions`) | Menulis isi review dari README dan data repo; bisa OpenAI, OpenRouter, vLLM, 9router atau server lain yang sejenis |
 | Sumber data | API GitHub, API GitLab, API Gitea/Forgejo (Codeberg), halaman web biasa | Metadata repo (stars, forks, lisensi, rilis), README, gambar dan video untuk galeri |
-| Situs | Hugo 0.172 (situs statis), HTML, CSS dan sedikit JavaScript tanpa framework | Halaman katalog, halaman review, kategori, urutan katalog |
+| Situs | Hugo 0.172 (situs statis), HTML, CSS dan sedikit JavaScript tanpa framework | Halaman katalog, halaman review, kategori, pencarian dan urutan katalog |
 | Otomatisasi | GitHub Actions: `generate.yml`, `deploy.yml`, `refresh.yml`, `admin.yml` | Buat review, deploy situs, cek harian jam 01.17 WIB, arsip dan pulihkan |
 | Hosting situs | GitHub Pages dengan domain sendiri (`dika.web.id/link/`) | Menyajikan situs statis hasil build Hugo |
 | Bot, form, penghitung baca | Cloudflare Workers (JavaScript biasa, tanpa dependensi npm), dipasang dengan `wrangler` | Bot Telegram, form web berpassword, penghitung baca (`/hit`, `/views`) |
@@ -209,13 +209,15 @@ help - Bantuan
 
 Selama `repoId` atau `categoryId` kosong, kolom komentar tidak tampil.
 
-## 8b. Urutan katalog dan penghitung baca
+## 8b. Pencarian, urutan katalog dan penghitung baca
 
-Di halaman depan, di samping judul **Katalog**, ada pilihan **Urutkan** dan **Kategori**:
+Di halaman depan, di samping judul **Katalog**, ada kotak **Cari** serta pilihan **Urutkan** dan **Kategori**:
+
+- **Cari** menyaring kartu saat kamu mengetik. Yang dicari: judul, ringkasan, nama repo, bahasa, kategori, tag dan topik repo. Beberapa kata = semua kata harus cocok, huruf besar kecil dan aksen diabaikan.
 
 - **Terbaru diulas** (bawaan), **Stars terbanyak** dan **Baru diupdate** langsung jalan, tanpa pengaturan.
 - **Paling banyak dibaca** baru muncul setelah penghitung baca dipasang (langkah di bawah).
-- Pilihan tersimpan di alamat halaman, mis. `https://dika.web.id/link/?urut=stars&kategori=media`, jadi bisa dibagikan.
+- Pencarian dan pilihan tersimpan di alamat halaman, mis. `https://dika.web.id/link/?q=android&urut=stars&kategori=media`, jadi bisa dibagikan.
 - Tanpa JavaScript, katalog tetap tampil dengan urutan bawaan.
 
 ### Pasang penghitung baca
