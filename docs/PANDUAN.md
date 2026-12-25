@@ -214,7 +214,6 @@ Selama `repoId` atau `categoryId` kosong, kolom komentar tidak tampil.
 Di halaman depan, di samping judul **Katalog**, ada kotak **Cari** serta pilihan **Urutkan** dan **Kategori**:
 
 - **Cari** menyaring kartu saat kamu mengetik. Yang dicari: judul, ringkasan, nama repo, bahasa, kategori, tag dan topik repo. Beberapa kata = semua kata harus cocok, huruf besar kecil dan aksen diabaikan.
-
 - **Terbaru diulas** (bawaan), **Stars terbanyak** dan **Baru diupdate** langsung jalan, tanpa pengaturan.
 - **Paling banyak dibaca** baru muncul setelah penghitung baca dipasang (langkah di bawah).
 - Pencarian dan pilihan tersimpan di alamat halaman, mis. `https://dika.web.id/link/?q=android&urut=stars&kategori=media`, jadi bisa dibagikan.
