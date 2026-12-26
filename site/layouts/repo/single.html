@@ -182,6 +182,15 @@
       s.src = "https://giscus.app/client.js"; s.async = true; s.crossOrigin = "anonymous";
       for (var k in a) s.setAttribute("data-" + k, a[k]);
       document.getElementById("giscus-box").appendChild(s);
+      // Kalau tema diganti sebelum kotak komentar selesai dimuat, samakan begitu giscus pertama kali mengirim pesan.
+      var sent = t;
+      window.addEventListener("message", function (e) {
+        if (e.origin !== "https://giscus.app" || !e.source) return;
+        var now = document.documentElement.getAttribute("data-theme") || t;
+        if (now === sent) return;
+        sent = now;
+        e.source.postMessage({ giscus: { setConfig: { theme: now } } }, "https://giscus.app");
+      });
     })();
     </script>
     <noscript>Aktifkan JavaScript untuk melihat komentar.</noscript>

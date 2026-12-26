@@ -101,6 +101,8 @@ code{font:12.5px/20px var(--font-mono);background:var(--raos-tray);padding:1px 6
   .top-in{grid-template-columns:1fr auto;padding:10px 16px}
   .pillnav{grid-column:1/-1;grid-row:2;justify-self:stretch;justify-content:center}
   .top-act .small-btn{display:none}
+  html{scroll-padding-top:128px}
+  .prose>h2,.sec>h2,.sec{scroll-margin-top:128px}
 }
 
 /* tombol: CallToAction (accent = satu-satunya yang bercahaya, default = sisanya) */
