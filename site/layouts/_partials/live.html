@@ -25,11 +25,13 @@
   "content_changed" ""
   "history" slice
 -}}
-{{- with $live -}}
+{{- with $live -}}{{- if not .full_name -}}
+  {{- $f = merge $f (dict "history" (.history | default slice)) -}}
+{{- else -}}
   {{- $f = merge $f (dict
     "name" .full_name "url" .url "homepage" .homepage "language" .language "license" .license
     "counts" (ne $src "web") "stars" .stars "forks" .forks "created" .created_at "pushed" .pushed_at
     "release" .latest_release "available" .available "gh_archived" .archived
     "updated" .updated_at "content_changed" .content_changed_at "history" (.history | default slice)) -}}
-{{- end -}}
+{{- end -}}{{- end -}}
 {{- return $f -}}

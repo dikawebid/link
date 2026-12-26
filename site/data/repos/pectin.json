@@ -24,5 +24,17 @@
   "updated_at": "2026-12-25",
   "noted_stars": 2054,
   "noted_forks": 121,
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-24",
+      "changes": [
+        {
+          "field": "created",
+          "label": "Review ditulis",
+          "from": "",
+          "to": "Claude, menggantikan AI yang dikonfigurasi"
+        }
+      ]
+    }
+  ]
 }

@@ -64,26 +64,29 @@ func TestRefresh(t *testing.T) {
 		t.Error("no change expected")
 	}
 
-	// small star move: numbers update, history stays empty
+	// small star move: numbers update, noted only as a quiet daily number
 	r.stars = 1080
 	refreshOne(ctx, gh, dir, "pectin", pectinSrc, d1.Add(48*time.Hour))
 	d, _ = loadData(dataPath(dir, "pectin"))
-	if d.Stars != 1080 || len(d.History) != 0 || d.UpdatedAt != "2026-12-27" {
+	if d.Stars != 1080 || len(d.History) != 1 || d.UpdatedAt != "2026-12-27" {
 		t.Fatalf("small move: %+v", d)
+	}
+	if c := d.History[0].Changes; len(c) != 1 || !c[0].Minor || c[0].Field != "stars" || c[0].From != "1.064" || c[0].To != "1.080" {
+		t.Fatalf("small move history: %+v", c)
 	}
 
 	// release, license and a big star move (vs 1064 baseline) are noted
 	r.stars, r.license, r.release = 1200, "Apache-2.0", "v0.1.0"
 	refreshOne(ctx, gh, dir, "pectin", pectinSrc, d1.Add(72*time.Hour))
 	d, _ = loadData(dataPath(dir, "pectin"))
-	if len(d.History) != 1 || d.History[0].Date != "2026-12-28" {
+	if len(d.History) != 2 || d.History[0].Date != "2026-12-28" {
 		t.Fatalf("history: %+v", d.History)
 	}
 	got := map[string]Change{}
 	for _, c := range d.History[0].Changes {
 		got[c.Field] = c
 	}
-	if got["latest_release"].To != "v0.1.0" || got["license"].From != "MIT" || got["stars"].From != "1.064" || got["stars"].To != "1.200" {
+	if got["latest_release"].To != "v0.1.0" || got["license"].From != "MIT" || got["stars"].From != "1.064" || got["stars"].To != "1.200" || got["stars"].Minor {
 		t.Errorf("changes: %+v", d.History[0].Changes)
 	}
 

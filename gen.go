@@ -75,11 +75,19 @@ func runGen(args []string) int {
 			}
 			cancel()
 		}
-		p, slug, _ := contentPath(*out, src)
+		p, slug, exists := contentPath(*out, src)
 		rv.Slug = slug
-		if err := os.WriteFile(p, ToMarkdown(&rv), 0o644); err != nil {
+		var oldMD []byte
+		if exists {
+			oldMD, _ = os.ReadFile(p)
+		}
+		md := ToMarkdown(&rv)
+		if err := os.WriteFile(p, md, 0o644); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 1
+		}
+		if err := recordEvents(*dataDir, slug, reviewEvents(oldMD, md, rv.Model), time.Now().UTC()); err != nil {
+			fmt.Fprintln(os.Stderr, "peringatan: riwayat tidak tersimpan:", err)
 		}
 		fmt.Println("ditulis:", p)
 		return 0
@@ -118,7 +126,12 @@ func runGen(args []string) int {
 		}
 		rv.Slug = slug
 		wasArchived := isArchived(p)
-		if err := os.WriteFile(p, ToMarkdown(rv), 0o644); err != nil {
+		var oldMD []byte
+		if exists {
+			oldMD, _ = os.ReadFile(p)
+		}
+		md := ToMarkdown(rv)
+		if err := os.WriteFile(p, md, 0o644); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			failed++
 			continue
@@ -126,7 +139,7 @@ func runGen(args []string) int {
 		if wasArchived { // rewriting a review must not un-archive it
 			_, _ = setArchived(p, true, time.Now().UTC())
 		}
-		if err := writeInitialData(*dataDir, slug, rv.Repo, time.Now().UTC()); err != nil {
+		if err := writeInitialData(*dataDir, slug, rv.Repo, time.Now().UTC(), reviewEvents(oldMD, md, rv.Model)); err != nil {
 			fmt.Fprintln(os.Stderr, "peringatan: data fakta tidak tersimpan:", err)
 		}
 		fmt.Println("ditulis:", filepath.ToSlash(p))

@@ -61,4 +61,24 @@ func TestSiteBuildUnderSubpath(t *testing.T) {
 	if strings.Contains(h, "Paling banyak dibaca") {
 		t.Error(`pilihan "Paling banyak dibaca" tampil padahal endpoint kosong`)
 	}
+
+	// Riwayat: halaman perubahan ada, dan setiap review punya bagian riwayat
+	// dengan baris "Review ditulis" (dari data, atau dari tanggal review).
+	feed, err := os.ReadFile(filepath.Join(out, "perubahan", "index.html"))
+	if err != nil {
+		t.Fatal("halaman perubahan tidak dibuat:", err)
+	}
+	if !strings.Contains(string(feed), "id=feed") || !strings.Contains(string(feed), "Review ditulis") {
+		t.Error("halaman perubahan tidak memuat daftar riwayat")
+	}
+	reviews, _ := filepath.Glob(filepath.Join(out, "review", "*", "index.html"))
+	if len(reviews) == 0 {
+		t.Fatal("tidak ada halaman review")
+	}
+	for _, p := range reviews {
+		b, _ := os.ReadFile(p)
+		if !strings.Contains(string(b), "id=riwayat") || !strings.Contains(string(b), "Review ditulis") {
+			t.Errorf("%s: bagian riwayat tidak lengkap", p)
+		}
+	}
 }

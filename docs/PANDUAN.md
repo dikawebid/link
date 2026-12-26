@@ -262,6 +262,9 @@ Workflow **Cek harian** jalan otomatis setiap hari jam 01.17 WIB, dan bisa dijal
 - Memperbarui fakta semua review (stars, forks, rilis, lisensi, tanggal) dari API, **tanpa memanggil AI**.
 - Menyimpan hasil di `site/data/repos/<slug>.json`; teks review tidak diubah.
 - Mencatat riwayat perubahan (rilis baru, lisensi, deskripsi, stars/forks naik turun minimal 5% atau 100, dsb.).
+- Geseran kecil (stars, forks, issue terbuka, tanggal push) dicatat sebagai "angka harian" dan dibuang setelah 30 hari.
+- Review yang ditulis ulang (`/force` di bot atau `force` di workflow) juga tercatat, lengkap dengan bagian yang berubah.
+- Semua riwayat bisa dilihat di halaman **Perubahan** (`https://dika.web.id/link/perubahan/`).
 - Commit dan deploy ulang hanya kalau ada yang berubah. Review yang diarsipkan dilewati.
 
 GitHub mematikan workflow terjadwal di repo publik yang 60 hari tanpa aktivitas. Kalau berhenti, aktifkan lagi di tab Actions.

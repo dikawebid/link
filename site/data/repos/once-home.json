@@ -40,5 +40,31 @@
   "updated_at": "2026-12-25",
   "noted_stars": 233,
   "noted_forks": 3,
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-25",
+      "changes": [
+        {
+          "field": "created",
+          "label": "Review ditulis",
+          "from": "",
+          "to": "deepseek-v4-pro"
+        },
+        {
+          "field": "stars",
+          "label": "Stars",
+          "from": "233",
+          "to": "237",
+          "minor": true
+        },
+        {
+          "field": "open_issues",
+          "label": "Issue terbuka",
+          "from": "16",
+          "to": "17",
+          "minor": true
+        }
+      ]
+    }
+  ]
 }

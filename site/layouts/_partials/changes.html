@@ -1,0 +1,21 @@
+{{- /* Daftar perubahan satu hari: yang penting sebagai daftar, angka harian satu baris tenang. */ -}}
+{{- $main := where . "minor" "!=" true -}}
+{{- $minor := where . "minor" true -}}
+{{- with $main }}
+<ul class="chg">
+  {{- range . }}
+  <li>
+    {{- if eq .field "created" }}<b>Review ditulis</b>{{ with .to }} <span class="muted">oleh AI ({{ . }})</span>{{ end }}
+    {{- else if eq .field "rewrite" }}<b>Review ditulis ulang</b>{{ if .to }}<span class="parts"><span class="muted">Bagian yang berubah:</span>{{ range split .to ", " }} <span class="part">{{ . }}</span>{{ end }}</span>{{ else }} <span class="muted">tanpa perubahan isi</span>{{ end }}
+    {{- else if eq .field "content" }}<b>Isi halaman</b> berubah
+    {{- else if .from }}<b>{{ .label }}</b> {{ .from }} <span aria-hidden="true">→</span><span class="sr">menjadi</span> {{ .to }}
+    {{- else }}<b>{{ .label }}</b> {{ .to }}{{ end -}}
+  </li>
+  {{- end }}
+</ul>
+{{- end }}
+{{- with $minor }}
+<p class="chg-minor"><span>Angka harian</span>
+  {{- range $i, $c := . }}{{ if $i }} ·{{ end }} {{ $c.label }} {{ if eq $c.field "pushed_at" }}{{ if ne $c.from "-" }}{{ time.Format ":date_medium" $c.from }}{{ else }}-{{ end }} → {{ time.Format ":date_medium" $c.to }}{{ else }}{{ $c.from }} → {{ $c.to }}{{ end }}{{ end -}}
+</p>
+{{- end }}

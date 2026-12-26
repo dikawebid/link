@@ -62,10 +62,15 @@ Workflow `refresh.yml` jalan setiap hari jam 01.17 WIB (dan bisa dijalankan manu
 - menyimpan hasilnya di `site/data/repos/<slug>.json`, jadi markdown review tidak pernah diubah;
 - mencatat riwayat untuk rilis baru, perubahan lisensi, deskripsi, topik, bahasa, status diarsipkan pemiliknya,
   repo hilang, dan stars/forks kalau berubah minimal 5% atau 100; untuk halaman web, mencatat saat isi halamannya berubah;
+- mencatat geseran kecil (stars, forks, issue terbuka, tanggal push) sebagai "angka harian", ditampilkan tenang
+  dan dibuang setelah 30 hari;
 - commit dan deploy ulang hanya kalau ada yang berubah.
 
-Halaman review menampilkan tanggal "Diperbarui" di Fakta cepat dan bagian "Riwayat perubahan".
+Halaman review menampilkan tanggal "Diperbarui" di Fakta cepat dan bagian "Riwayat perubahan" (selalu tampil,
+paling bawah "Review ditulis"). Halaman `/perubahan/` mengumpulkan riwayat semua review per tanggal.
 Isi review (teks AI) tidak ditulis ulang otomatis; pakai `gen -force` atau `/force` di bot kalau perlu.
+Setiap penulisan ulang ikut tercatat di riwayat beserta bagian review yang berubah (misalnya Fitur, Cara install,
+Kesimpulan) dan pergantian model AI.
 
 GitHub mematikan workflow terjadwal di repo publik yang 60 hari tidak ada aktivitas. Commit dari cek harian biasanya
 cukup menjaganya tetap aktif; kalau berhenti, aktifkan lagi di tab Actions.

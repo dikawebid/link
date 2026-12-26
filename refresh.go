@@ -56,9 +56,8 @@ type Change struct {
 	Label string `json:"label"`
 	From  string `json:"from"`
 	To    string `json:"to"`
+	Minor bool   `json:"minor,omitempty"` // daily numbers, shown quietly
 }
-
-const maxHistory = 60
 
 func day(t time.Time) string {
 	if t.IsZero() {
@@ -201,17 +200,53 @@ func saveData(p string, d *RepoData) error {
 }
 
 // writeInitialData stores the facts gathered when a review is written, so
-// the first refresh has something to compare with.
-func writeInitialData(dir, slug string, info RepoInfo, now time.Time) error {
+// the first refresh has something to compare with. events (review written or
+// rewritten) go into the history together with any facts that moved since
+// the last check.
+func writeInitialData(dir, slug string, info RepoInfo, now time.Time, events []Change) error {
+	old, err := loadData(dataPath(dir, slug))
+	if err != nil {
+		old = nil
+	}
 	if !info.MetaAvailable {
-		return nil // nothing reliable to store yet; the first refresh fills it
+		// No reliable facts yet: keep only the history; the first refresh fills the facts.
+		if old == nil {
+			old = &RepoData{Source: info.Source}
+		}
+		old.History = addHistory(old.History, now, events)
+		return saveData(dataPath(dir, slug), old)
 	}
 	d := dataFromInfo(info)
 	d.UpdatedAt = day(now)
 	d.NotedStars, d.NotedForks = d.Stars, d.Forks
-	if old, err := loadData(dataPath(dir, slug)); err == nil {
+	changes := events
+	if old != nil && old.FullName == "" { // file held only history so far
+		d.History = old.History
+		old = nil
+	}
+	if old != nil {
+		if old.NotedStars == 0 && old.NotedForks == 0 {
+			old.NotedStars, old.NotedForks = old.Stars, old.Forks
+		}
+		noted, _ := diffData(*old, d, map[string]int{"stars": old.NotedStars, "forks": old.NotedForks})
+		d.NotedStars, d.NotedForks = old.NotedStars, old.NotedForks
+		for _, c := range noted {
+			switch c.Field {
+			case "stars":
+				d.NotedStars = d.Stars
+			case "forks":
+				d.NotedForks = d.Forks
+			case "content":
+				d.ContentChanged = day(now)
+			}
+		}
+		if d.ContentChanged == "" {
+			d.ContentChanged = old.ContentChanged
+		}
+		changes = append(append(append([]Change{}, events...), noted...), minorChanges(*old, d, noted)...)
 		d.History = old.History
 	}
+	d.History = addHistory(d.History, now, changes)
 	return saveData(dataPath(dir, slug), &d)
 }
 
@@ -247,9 +282,12 @@ func refreshOne(ctx context.Context, gh *GitHub, dataDir, slug string, src Sourc
 		}
 	}
 
-	if old == nil {
+	if old == nil || old.FullName == "" { // first check (a file may hold only history so far)
 		cur.UpdatedAt = day(now)
 		cur.NotedStars, cur.NotedForks = cur.Stars, cur.Forks
+		if old != nil {
+			cur.History = old.History
+		}
 		return true, saveData(p, &cur)
 	}
 	if old.NotedStars == 0 && old.NotedForks == 0 {
@@ -277,17 +315,7 @@ func refreshOne(ctx context.Context, gh *GitHub, dataDir, slug string, src Sourc
 			cur.NotedForks = cur.Forks
 		}
 	}
-	if len(noted) > 0 {
-		today := day(now)
-		if len(cur.History) > 0 && cur.History[0].Date == today {
-			cur.History[0].Changes = append(cur.History[0].Changes, noted...)
-		} else {
-			cur.History = append([]HistItem{{Date: today, Changes: noted}}, cur.History...)
-		}
-		if len(cur.History) > maxHistory {
-			cur.History = cur.History[:maxHistory]
-		}
-	}
+	cur.History = addHistory(cur.History, now, append(noted, minorChanges(*old, cur, noted)...))
 	return true, saveData(p, &cur)
 }
 

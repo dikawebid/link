@@ -1,0 +1,48 @@
+{{ define "main" }}
+{{ $items := slice }}
+{{ range where site.RegularPages "Section" "repo" }}{{ $p := . }}
+  {{ range partial "history.html" $p }}{{ $items = $items | append (dict "date" .date "page" $p "changes" .changes) }}{{ end }}
+{{ end }}
+{{ $dates := slice }}{{ range $items }}{{ $dates = $dates | append .date }}{{ end }}
+{{ $dates = sort (uniq $dates) "value" "desc" }}
+<nav class="crumb"><a href="{{ site.Home.RelPermalink }}">Beranda</a> / <span>{{ .Title }}</span></nav>
+<section class="hero hero-list">
+  <p class="eyebrow">Riwayat</p>
+  <h1 class="display">{{ .Title }}</h1>
+  <p class="lead">Review yang baru ditulis, ditulis ulang, atau faktanya berubah. Fakta repo dicek otomatis setiap hari.</p>
+</section>
+{{ if $dates }}
+<div class="feed-bar" id="feed-bar" hidden>
+  <label class="switch"><input type="checkbox" id="minor-toggle"><span class="switch-track" aria-hidden="true"></span>Tampilkan angka harian</label>
+  <span class="muted small">Stars, forks, issue dan push yang bergeser sedikit</span>
+</div>
+<div class="feed" id="feed">
+  {{ range $dates }}{{ $d := . }}{{ $rows := where $items "date" $d }}
+  {{ $notable := false }}{{ range $rows }}{{ if where .changes "minor" "!=" true }}{{ $notable = true }}{{ end }}{{ end }}
+  <section class="feed-day"{{ if not $notable }} data-minor-only{{ end }}>
+    <h2 class="feed-date"><time datetime="{{ $d }}">{{ time.Format ":date_long" $d }}</time></h2>
+    <ol class="feed-list">
+      {{ range sort $rows "page.Title" }}
+      <li class="feed-row"{{ if not (where .changes "minor" "!=" true) }} data-minor-only{{ end }}>
+        <a class="feed-title" href="{{ .page.RelPermalink }}#riwayat">{{ .page.Title }}</a>
+        {{ with .page.Params.categories }}<span class="card-eyebrow">{{ index . 0 }}</span>{{ end }}
+        {{ partial "changes.html" .changes }}
+      </li>
+      {{ end }}
+    </ol>
+  </section>
+  {{ end }}
+</div>
+<script>
+(function () {
+  var bar = document.getElementById("feed-bar"), feed = document.getElementById("feed"), t = document.getElementById("minor-toggle");
+  if (!bar || !feed || !t) return;
+  bar.hidden = false;
+  feed.classList.add("quiet");
+  t.addEventListener("change", function () { feed.classList.toggle("quiet", !t.checked); });
+})();
+</script>
+{{ else }}
+<p class="empty">Belum ada perubahan yang tercatat.</p>
+{{ end }}
+{{ end }}

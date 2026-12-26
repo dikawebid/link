@@ -1,0 +1,10 @@
+{{- /* Riwayat satu review, terbaru dulu. Kalau catatan "Review ditulis" belum
+       ada (review lama, atau file data belum dibuat), ditambahkan dari tanggal review. */ -}}
+{{- $f := partial "live.html" . -}}
+{{- $h := $f.history | default slice -}}
+{{- $has := false -}}
+{{- range $h }}{{ range .changes }}{{ if eq .field "created" }}{{ $has = true }}{{ end }}{{ end }}{{ end -}}
+{{- if not $has -}}
+  {{- $h = $h | append (dict "date" (.Date.Format "2006-01-02") "changes" (slice (dict "field" "created" "label" "Review ditulis" "to" (.Params.model | default "")))) -}}
+{{- end -}}
+{{- return $h -}}

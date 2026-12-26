@@ -140,20 +140,17 @@
 
   <div class="prose">{{ .Content }}</div>
 
-  {{ with $f.history }}
+  {{ $hist := partial "history.html" . }}
   <section class="sec" id="riwayat">
     <h2>Riwayat perubahan</h2>
     <ol class="history">
-      {{ range $i, $h := . }}
+      {{ range $i, $h := $hist }}
       {{ if eq $i 10 }}</ol><details><summary>Lihat riwayat lebih lama</summary><ol class="history">{{ end }}
-      <li><time datetime="{{ $h.date }}">{{ time.Format ":date_medium" $h.date }}</time>
-        <ul>{{ range $h.changes }}<li>{{ if eq .field "content" }}Isi halaman berubah{{ else if .from }}<b>{{ .label }}</b> {{ .from }} → {{ .to }}{{ else }}<b>{{ .label }}</b> {{ .to }}{{ end }}</li>{{ end }}</ul>
-      </li>
+      <li><time datetime="{{ $h.date }}">{{ time.Format ":date_medium" $h.date }}</time>{{ partial "changes.html" $h.changes }}</li>
       {{ end }}
-    </ol>{{ if gt (len .) 10 }}</details>{{ end }}
-    <p class="muted small">Dicek otomatis setiap hari. Stars dan forks dicatat di sini kalau naik atau turun minimal 5% atau 100.</p>
+    </ol>{{ if gt (len $hist) 10 }}</details>{{ end }}
+    <p class="muted small">Fakta repo dicek otomatis setiap hari. Rilis, lisensi dan lonjakan stars atau forks (minimal 5% atau 100) dicatat sebagai perubahan, geseran kecil masuk angka harian. <a href="{{ "perubahan/" | relURL }}">Lihat perubahan semua review</a>.</p>
   </section>
-  {{ end }}
 
   <section class="sec" id="sumber">
     <h2>Sumber</h2>
