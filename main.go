@@ -50,7 +50,7 @@ func loadConfig() Config {
 	return Config{
 		Addr:        env("ADDR", ":8080"),
 		DataDir:     env("DATA_DIR", "./data"),
-		SiteName:    env("SITE_NAME", "Repo Review"),
+		SiteName:    env("SITE_NAME", "Ulik"),
 		Lang:        env("REVIEW_LANG", "id"),
 		AdminToken:  os.Getenv("ADMIN_TOKEN"),
 		LLMBaseURL:  env("OPENAI_BASE_URL", "https://api.openai.com/v1"),

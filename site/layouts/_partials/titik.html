@@ -1,0 +1,2 @@
+{{- /* Titik setelah nama tebal di awal poin ("**Nama** teks" jadi "Nama. teks"). */ -}}
+{{- replaceRE `(<li>\s*(?:<p>)?<strong>(?:<a [^>]*>)?[^<]*[^<.!?:])((?:</a>)?</strong>)` "$1.$2" . | safeHTML -}}

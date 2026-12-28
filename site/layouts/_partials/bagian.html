@@ -1,0 +1,17 @@
+{{- /* Memecah isi review di tiap judul "## ": map id -> isi, urutan id, dan judulnya.
+       Bagian "" adalah pembuka sebelum judul pertama. */ -}}
+{{- $isi := dict -}}{{- $judul := dict -}}{{- $urut := slice -}}
+{{- range $i, $p := split (string .Content) "<h2 id=\"" -}}
+  {{- if eq $i 0 -}}
+    {{- $isi = merge $isi (dict "pembuka" (trim $p " \n")) -}}
+  {{- else -}}
+    {{- $id := index (split $p "\"") 0 -}}
+    {{- $h := index (findRE `(?s)>.*?</h2>` $p 1) 0 -}}
+    {{- $rest := strings.TrimPrefix (printf "%s%s" $id "\"") $p -}}
+    {{- $rest = strings.TrimPrefix $h (replaceRE `^[^>]*>` ">" $rest) -}}
+    {{- $isi = merge $isi (dict $id (trim $rest " \n")) -}}
+    {{- $judul = merge $judul (dict $id ($h | strings.TrimPrefix ">" | strings.TrimSuffix "</h2>" | plainify | htmlUnescape)) -}}
+    {{- $urut = $urut | append $id -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "isi" $isi "judul" $judul "urut" $urut -}}

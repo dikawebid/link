@@ -1,21 +1,33 @@
-{{- /* Daftar perubahan satu hari: yang penting sebagai daftar, angka harian satu baris tenang. */ -}}
-{{- $main := where . "minor" "!=" true -}}
-{{- $minor := where . "minor" true -}}
-{{- with $main }}
-<ul class="chg">
-  {{- range . }}
-  <li>
-    {{- if eq .field "created" }}<b>Review ditulis</b>{{ with .to }} <span class="muted">oleh AI ({{ . }})</span>{{ end }}
-    {{- else if eq .field "rewrite" }}<b>Review ditulis ulang</b>{{ if .to }}<span class="parts"><span class="muted">Bagian yang berubah:</span>{{ range split .to ", " }} <span class="part">{{ . }}</span>{{ end }}</span>{{ else }} <span class="muted">tanpa perubahan isi</span>{{ end }}
-    {{- else if eq .field "content" }}<b>Isi halaman</b> berubah
-    {{- else if .from }}<b>{{ .label }}</b> {{ .from }} <span aria-hidden="true">→</span><span class="sr">menjadi</span> {{ .to }}
-    {{- else }}<b>{{ .label }}</b> {{ .to }}{{ end -}}
-  </li>
-  {{- end }}
-</ul>
-{{- end }}
-{{- with $minor }}
-<p class="chg-minor"><span>Angka harian</span>
-  {{- range $i, $c := . }}{{ if $i }} ·{{ end }} {{ $c.label }} {{ if eq $c.field "pushed_at" }}{{ if ne $c.from "-" }}{{ time.Format ":date_medium" $c.from }}{{ else }}-{{ end }} → {{ time.Format ":date_medium" $c.to }}{{ else }}{{ $c.from }} → {{ $c.to }}{{ end }}{{ end -}}
+{{- /* Perubahan satu hari: yang penting satu baris masing-masing, angka harian satu baris tenang.
+       Input: dict "changes" (daftar) dan "url" (alamat review, "" untuk halaman yang sama). */ -}}
+{{- $url := .url -}}
+{{- /* Nama bagian di catatan -> nama dan jangkar di halaman. Jangkar kosong: bagian itu tidak punya tempat sendiri. */ -}}
+{{- $bagian := dict
+  "Pembuka" (slice "Sekilas" "sekilas") "Gratis atau bayar?" (slice "Gratis atau bayar" "gratis-atau-bayar")
+  "Putusan singkat" (slice "Cocok dan lewati kalau" "putusan") "Fitur yang paling kepakai" (slice "Fitur utama" "fitur-yang-paling-kepakai")
+  "Plus dan minusnya" (slice "Plus dan minus" "plus-dan-minusnya") "Spek dan kompatibilitas" (slice "Spek dan fakta" "spek-dan-kompatibilitas")
+  "Fakta cepat" (slice "Fakta" "spek-dan-kompatibilitas") "Screenshot" (slice "Gambar" "gambar") "Cocok buat siapa?" (slice "Cocok buat siapa" "")
+  "Judul" (slice "Judul" "") "Tagline" (slice "Deskripsi" "") "Kategori" (slice "Kategori" "") "Tag" (slice "Tag" "")
+  "Tingkat instalasi" (slice "Tingkat instalasi" "") "Label gratis/API key" (slice "Label gratis" "") -}}
+{{- range where .changes "minor" "!=" true }}
+<p>
+  {{- if eq .field "created" }}Review ditulis
+  {{- else if eq .field "rewrite" }}Review ditulis ulang{{ if .to }}. Bagian yang berubah: {{ range $i, $s := split .to ", " }}{{ if $i }}, {{ end }}
+    {{- $nama := replaceRE ` \((baru|dihapus)\)$` "" $s }}{{ $ket := strings.TrimPrefix $nama $s }}
+    {{- $b := index $bagian $nama | default (slice $nama (anchorize $nama)) }}
+    {{- if and (index $b 1) (ne $ket " (dihapus)") }}<a href="{{ $url }}#{{ index $b 1 }}">{{ index $b 0 }}</a>{{ else }}{{ index $b 0 }}{{ end }}{{ $ket }}{{ end }}
+    {{- else }}, isinya tetap sama{{ end }}
+  {{- else if eq .field "content" }}Isi halaman berubah
+  {{- else if and .from (in (slice "stars" "forks") .field) }}
+    {{- $a := int (replace .from "." "") }}{{ $z := int (replace .to "." "") }}
+    {{- .label }} {{ if ge $z $a }}naik{{ else }}turun{{ end }} {{ lang.FormatNumber 0 (math.Abs (sub $z $a)) }}, jadi {{ .to }}
+  {{- else if .from }}{{ .label }} {{ .from }} <span aria-hidden="true">→</span><span class="sr">menjadi</span> {{ .to }}
+  {{- else }}{{ .label }}{{ with .to }}: {{ . }}{{ end }}{{ end -}}
 </p>
+{{- end }}
+{{- with where .changes "minor" true }}
+  {{- $kata := slice }}{{ $push := false }}
+  {{- range . }}{{ if eq .field "pushed_at" }}{{ $push = true }}{{ else }}{{ $kata = $kata | append (printf "%s %s → %s" .label .from .to) }}{{ end }}{{ end }}
+  {{- if $push }}{{ $kata = $kata | append "ada push baru" }}{{ end }}
+<p class="harian">{{ range $i, $k := $kata }}{{ if $i }}, {{ printf "%s%s" (lower (substr $k 0 1)) (substr $k 1) }}{{ else }}{{ strings.FirstUpper $k }}{{ end }}{{ end }}</p>
 {{- end }}

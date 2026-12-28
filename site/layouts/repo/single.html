@@ -1,79 +1,110 @@
 {{ define "main" }}
 {{ $f := partial "live.html" . }}
-<nav class="crumb"><a href="{{ site.Home.RelPermalink }}">Beranda</a> / {{ range first 1 (.GetTerms "categories") }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> / {{ end }}<span>{{ .Title }}</span></nav>
+{{ $b := partial "bagian.html" . }}{{ $isi := $b.isi }}
+{{ $web := eq $f.source "web" }}
+{{ $imgs := slice }}{{ $vids := slice }}
+{{ range .Params.media }}{{ if eq .kind "image" }}{{ $imgs = $imgs | append (dict "src" .url "alt" .alt) }}{{ else }}{{ $vids = $vids | append . }}{{ end }}{{ end }}
 
-<section class="hero hero-page">
-  <p class="eyebrow">{{ with .Params.categories }}{{ index . 0 }}{{ else }}Review{{ end }}{{ with $f.name }} · {{ . }}{{ end }}</p>
-  <h1 class="display">{{ .Title }}</h1>
-  <p class="lead">{{ .Description }}</p>
-  <div class="tags">
-    {{ range .GetTerms "tags" }}<a class="chip" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
-    {{ with .Params.difficulty }}<span class="chip alt">Instalasi: {{ . }}</span>{{ end }}
-    {{ if $f.gh_archived }}<span class="chip warn">Diarsipkan pemiliknya</span>{{ end }}
-    {{ if not $f.available }}<span class="chip warn">Sumber tidak ditemukan</span>{{ end }}
+<div class="kepala">
+  <p class="meta">
+    {{- $sep := "" }}
+    {{- range first 1 (.GetTerms "categories") }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ $sep = " · " }}{{ end }}
+    {{- if $f.counts }}{{ $sep }}{{ lang.FormatNumber 0 ($f.stars | default 0) }} stars{{ $sep = " · " }}{{ else if $web }}{{ $sep }}{{ $f.name }}{{ $sep = " · " }}{{ end }}
+    {{- with $f.license }}{{ $sep }}{{ . }}{{ $sep = " · " }}{{ end }}
+    {{- with .Params.difficulty }}{{ $sep }}instalasi {{ lower . }}{{ end -}}
+  </p>
+  <h1>{{ .Title }}</h1>
+  {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+  {{ if $f.gh_archived }}<p>Repo ini sudah diarsipkan pemiliknya, jadi tidak diperbarui lagi.</p>{{ end }}
+  {{ if not $f.available }}<p>Sumbernya tidak ditemukan saat terakhir dicek. Mungkin dihapus, dipindah, atau dibuat privat.</p>{{ end }}
+  <div class="aksi">
+    {{ with $f.url }}<a class="btn" href="{{ . }}" rel="noopener" target="_blank">{{ if $web }}Buka situsnya{{ else }}Buka di {{ $f.label }}{{ end }}</a>{{ end }}
+    {{ with $f.homepage }}<a class="teks" href="{{ . }}" rel="noopener" target="_blank">Website</a>{{ end }}
+    <button class="teks" id="bagikan" type="button" aria-expanded="false" aria-controls="menu-bagikan" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V4M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.5"/></svg>Bagikan</button>
   </div>
-  <div class="actions">
-    {{ with $f.url }}<a class="btn primary" href="{{ . }}" rel="noopener" target="_blank">{{ if eq $f.source "web" }}Buka situsnya{{ else }}Buka di {{ $f.label }}{{ end }}</a>{{ end }}
-    {{ with $f.homepage }}<a class="btn" href="{{ . }}" rel="noopener" target="_blank">Website</a>{{ end }}
+  {{ $teks := printf "%s di %s:" .Title site.Title }}
+  <div class="menu-bagikan" id="menu-bagikan" role="group" aria-label="Bagikan review ini" hidden>
+    <button class="teks" id="salin-tautan" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.3-3.3a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M14 10a4 4 0 0 0-5.7 0L5 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg><span aria-live="polite">Salin tautan</span></button>
+    <a class="teks" data-ke="https://wa.me/?text={teks}%20{url}" href="#" rel="noopener" target="_blank">WhatsApp</a>
+    <a class="teks" data-ke="https://www.threads.net/intent/post?text={teks}%20{url}" href="#" rel="noopener" target="_blank">Threads</a>
+    <a class="teks" data-ke="https://t.me/share/url?url={url}&amp;text={judul}" href="#" rel="noopener" target="_blank">Telegram</a>
   </div>
-</section>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById("bagikan"), menu = document.getElementById("menu-bagikan"), salin = document.getElementById("salin-tautan");
+  if (!btn || !menu || !salin) return;
+  var url = location.origin + location.pathname, judul = {{ printf "%s di %s" .Title site.Title }}, teks = {{ $teks }};
+  [].forEach.call(menu.querySelectorAll("a[data-ke]"), function (a) {
+    a.href = a.getAttribute("data-ke").replace("{teks}", encodeURIComponent(teks)).replace("{judul}", encodeURIComponent(judul)).replace("{url}", encodeURIComponent(url));
+  });
+  function toggle(on) { menu.hidden = !on; btn.setAttribute("aria-expanded", String(on)); }
+  btn.hidden = false;
+  btn.addEventListener("click", function () {
+    // Di HP dan tablet pakai menu bagikan bawaan. Kalau tidak ada atau gagal, buka menu di halaman.
+    if (menu.hidden && navigator.share && window.matchMedia && matchMedia("(pointer: coarse)").matches) {
+      navigator.share({ title: judul, text: teks, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") toggle(true); });
+      return;
+    }
+    toggle(menu.hidden);
+  });
+  var label = salin.querySelector("span"), t;
+  salin.addEventListener("click", function () { salinTeks(url, function (ok) {
+    label.textContent = ok ? "Tautan disalin" : "Gagal menyalin";
+    clearTimeout(t); t = setTimeout(function () { label.textContent = "Salin tautan"; }, 3000);
+  }); });
+})();
+// Menyalin teks, dengan cara lama sebagai cadangan (halaman http atau browser lama).
+function salinTeks(s, done) {
+  function lama() {
+    var a = document.createElement("textarea"), ok = false;
+    a.value = s; a.style.position = "fixed"; a.style.opacity = "0";
+    document.body.appendChild(a); a.select();
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    a.remove(); done(ok);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { done(true); }, lama);
+  else lama();
+}
+</script>
 
-{{ with .Params.media }}
-<section class="gallery" aria-label="Screenshot dan video">
-  <p class="sec-label"><span class="num-badge">✦</span><span class="script">tampilan</span></p>
-  <div class="strip">
-  {{ range . }}
-    <figure>
-      {{ if eq .kind "image" }}<a class="zoom" href="{{ .url }}" target="_blank" rel="noopener" aria-label="Perbesar gambar{{ with .alt }}: {{ . }}{{ end }}"><img src="{{ .url }}" alt="{{ .alt }}" loading="lazy" decoding="async"></a>
-      {{ else if eq .kind "video" }}<video src="{{ .url }}" controls preload="metadata" playsinline></video>
-      {{ else if eq .kind "youtube" }}<iframe src="{{ .url }}" title="Video YouTube" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      {{ end }}
-      {{ with .alt }}<figcaption>{{ . }}</figcaption>{{ end }}
-    </figure>
-  {{ end }}
-  </div>
-  <p class="muted small">Gambar dan video dari {{ if eq $f.source "web" }}halaman aslinya{{ else }}README proyeknya{{ end }}. Ketuk gambar untuk memperbesar.</p>
-</section>
-<dialog class="lightbox" id="lightbox" aria-label="Gambar diperbesar">
-  <div class="lb-bar">
-    <span class="lb-count" id="lb-count"></span>
-    <a class="lb-open" id="lb-open" href="#" target="_blank" rel="noopener">Buka asli</a>
-    <button class="lb-btn" type="button" id="lb-close" aria-label="Tutup" autofocus>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-    </button>
-  </div>
-  <figure class="lb-stage" id="lb-stage">
-    <img id="lb-img" alt="">
-    <figcaption id="lb-cap"></figcaption>
+{{ if or $imgs $vids }}
+<div class="media" id="gambar">
+  {{ with $imgs }}{{ $one := index . 0 }}{{ $n := len . }}
+  <figure>
+    <a class="zoom" href="{{ $one.src }}" target="_blank" rel="noopener" aria-label="{{ if gt $n 1 }}Lihat {{ $n }} gambar{{ else }}Perbesar gambar{{ end }}"><img src="{{ $one.src }}" alt="{{ $one.alt }}" decoding="async"></a>
+    <figcaption>{{ with $one.alt }}{{ . }}{{ if not (findRE `[.!?]$` .) }}.{{ end }} {{ end }}<a class="zoom" href="{{ $one.src }}" target="_blank" rel="noopener">{{ if gt $n 1 }}Lihat {{ $n }} gambar{{ else }}Perbesar{{ end }}</a></figcaption>
   </figure>
-  <button class="lb-btn lb-nav lb-prev" type="button" id="lb-prev" aria-label="Gambar sebelumnya">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </button>
-  <button class="lb-btn lb-nav lb-next" type="button" id="lb-next" aria-label="Gambar berikutnya">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </button>
+  {{ end }}
+  {{ range $vids }}
+  <figure>
+    {{ if eq .kind "video" }}<video src="{{ .url }}" controls preload="metadata" playsinline></video>
+    {{ else if eq .kind "youtube" }}<iframe src="{{ .url }}" title="Video YouTube" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>{{ end }}
+    {{ with .alt }}<figcaption>{{ . }}</figcaption>{{ end }}
+  </figure>
+  {{ end }}
+</div>
+{{ end }}
+{{ with $imgs }}
+<dialog class="lightbox" id="lightbox" aria-label="Gambar diperbesar">
+  <button class="lb-btn lb-close" type="button" id="lb-close" aria-label="Tutup" autofocus><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="lb-btn lb-prev" type="button" id="lb-prev" aria-label="Gambar sebelumnya"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <img id="lb-img" alt="">
+  <button class="lb-btn lb-next" type="button" id="lb-next" aria-label="Gambar berikutnya"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <p class="lb-cap" aria-live="polite"><span id="lb-cap"></span> <span class="lb-count" id="lb-count"></span></p>
 </dialog>
 <script>
 (function () {
-  // Popup gambar galeri. Tanpa JavaScript (atau tanpa dukungan <dialog>), link tetap membuka gambar aslinya.
-  var dlg = document.getElementById("lightbox");
-  var links = [].slice.call(document.querySelectorAll(".gallery a.zoom"));
-  if (!dlg || !links.length || typeof dlg.showModal !== "function") return;
-  var img = document.getElementById("lb-img"), cap = document.getElementById("lb-cap"),
-      count = document.getElementById("lb-count"), open = document.getElementById("lb-open"),
+  // Popup gambar. Tanpa JavaScript (atau tanpa dukungan <dialog>), link tetap membuka gambar aslinya.
+  var dlg = document.getElementById("lightbox"), items = {{ . }};
+  if (!dlg || !items.length || typeof dlg.showModal !== "function") return;
+  var img = document.getElementById("lb-img"), cap = document.getElementById("lb-cap"), count = document.getElementById("lb-count"),
       prev = document.getElementById("lb-prev"), next = document.getElementById("lb-next");
-  var items = links.map(function (a) {
-    var i = a.querySelector("img"), f = a.closest("figure"), c = f && f.querySelector("figcaption");
-    return { src: a.href, alt: i ? i.alt : "", cap: c ? c.textContent : "" };
-  });
   var cur = 0, pushed = false;
   function show(n) {
     cur = (n + items.length) % items.length;
-    var it = items[cur];
-    img.src = it.src; img.alt = it.alt;
-    cap.textContent = it.cap; cap.hidden = !it.cap;
-    count.textContent = (cur + 1) + " / " + items.length;
-    open.href = it.src;
+    img.src = items[cur].src; img.alt = cap.textContent = items[cur].alt || "";
+    count.textContent = items.length > 1 ? (cur + 1) + " dari " + items.length : "";
     prev.hidden = next.hidden = items.length < 2;
   }
   function openAt(n) {
@@ -90,19 +121,17 @@
     if (pushed) { pushed = false; history.back(); }
   });
   window.addEventListener("popstate", function () { if (dlg.open) { pushed = false; dlg.close(); } });
-  links.forEach(function (a, i) {
+  [].forEach.call(document.querySelectorAll("a.zoom"), function (a) {
     a.addEventListener("click", function (e) {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
-      e.preventDefault(); openAt(i);
+      e.preventDefault(); openAt(0);
     });
   });
   document.getElementById("lb-close").addEventListener("click", close);
   prev.addEventListener("click", function () { show(cur - 1); });
   next.addEventListener("click", function () { show(cur + 1); });
   // Ketuk area gelap di luar gambar untuk menutup.
-  dlg.addEventListener("click", function (e) {
-    if (e.target === dlg || e.target.id === "lb-stage") close();
-  });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
   dlg.addEventListener("keydown", function (e) {
     if (e.key === "ArrowLeft") { e.preventDefault(); show(cur - 1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); show(cur + 1); }
@@ -124,48 +153,131 @@
 </script>
 {{ end }}
 
-<div class="layout">
-<article>
-  {{ with .Params.verdict }}{{ if or .suitable_if .skip_if }}
-  <section class="verdict">
-    <p class="sec-label"><span class="num-badge">!</span><span class="script">putusan singkat</span></p>
-    <div class="two">
-      <div class="ok"><h3>Cocok kalau</h3><ul>{{ range .suitable_if }}<li>{{ . }}</li>{{ end }}</ul></div>
-      <div class="no"><h3>Lewati kalau</h3><ul>{{ range .skip_if }}<li>{{ . }}</li>{{ end }}</ul></div>
-    </div>
-  </section>
-  {{ end }}{{ end }}
+{{/* Isi artikel dipecah per judul lalu disusun ulang: yang dipakai memutuskan di atas, sisanya di "Detail". */}}
+{{ $dipakai := slice "pembuka" "cocok-buat-siapa" "fitur-yang-paling-kepakai" "spek-dan-kompatibilitas" "gratis-atau-bayar" "cara-install" "plus-dan-minusnya" "catatan-keamanan" "alternatif-lain" "kesimpulan" "yang-sering-ditanyakan" }}
+{{ $v := .Params.verdict | default dict }}
+{{ if or $v.suitable_if $v.skip_if }}
+<div class="pasang" id="putusan">
+  {{ with $v.suitable_if }}<section><h2>Cocok kalau</h2><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></section>{{ end }}
+  {{ with $v.skip_if }}<section><h2>Lewati kalau</h2><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></section>{{ end }}
+</div>
+{{ else }}{{ with index $isi "cocok-buat-siapa" }}<section id="cocok-buat-siapa"><h2>Cocok buat siapa</h2>{{ . | safeHTML }}</section>{{ end }}{{ end }}
 
-  <nav class="toc"><b class="script">di halaman ini</b>{{ .TableOfContents }}</nav>
+{{/* Pembuka yang panjang dan cuma satu paragraf polos: dua kalimat pertama di sini, sisanya di "Detail". */}}
+{{ $buka := $isi.pembuka }}{{ $lengkap := "" }}
+{{ if and (gt (countrunes $buka) 500) (findRE `^<p>[^<]*</p>$` $buka) }}
+  {{ $dua := index (findRE `^<p>[^<]*?[.!?]\)? +[A-Z0-9][^<]*?[.!?]\)? +[A-Z0-9]` $buka 1 | default (slice "")) 0 }}
+  {{ if and $dua (lt (countrunes $dua) (sub (countrunes $buka) 80)) }}
+    {{ $dua = replaceRE ` +[A-Z0-9]$` "" $dua }}
+    {{ $lengkap = printf "<p>%s" (trim (strings.TrimPrefix $dua $buka) " ") }}
+    {{ $buka = printf "%s</p>" $dua }}
+  {{ end }}
+{{ end }}
+{{ $harga := index $isi "gratis-atau-bayar" }}
+{{ if or $buka $harga }}
+<section id="sekilas"><h2>Sekilas</h2>{{ $buka | safeHTML }}{{ with $harga }}<div id="gratis-atau-bayar">{{ . | safeHTML }}</div>{{ end }}</section>
+{{ end }}
 
-  <div class="prose">{{ .Content }}</div>
+{{ with index $isi "fitur-yang-paling-kepakai" }}
+<section id="fitur-yang-paling-kepakai"><h2>Fitur utama</h2>
+  {{ $li := findRE `(?s)<li>.*?</li>` . }}
+  {{ if and (gt (len $li) 6) (eq (len (findRE `<li` .)) (len $li)) (eq (len (findRE `<[uo]l` .)) 1) }}
+  <ul class="fitur">{{ range first 5 $li }}{{ partial "titik.html" . }}{{ end }}</ul>
+  <details><summary>{{ sub (len $li) 5 }} fitur lainnya</summary><ul class="fitur">{{ range after 5 $li }}{{ partial "titik.html" . }}{{ end }}</ul></details>
+  {{ else }}<div class="fitur">{{ partial "titik.html" . }}</div>{{ end }}
+</section>
+{{ end }}
 
-  {{ $hist := partial "history.html" . }}
-  <section class="sec" id="riwayat">
-    <h2>Riwayat perubahan</h2>
-    <ol class="history">
-      {{ range $i, $h := $hist }}
-      {{ if eq $i 10 }}</ol><details><summary>Lihat riwayat lebih lama</summary><ol class="history">{{ end }}
-      <li><time datetime="{{ $h.date }}">{{ time.Format ":date_medium" $h.date }}</time>{{ partial "changes.html" $h.changes }}</li>
+{{ with index $isi "cara-install" }}
+<section id="cara-install"><h2>Cara install</h2>
+  {{ $li := findRESubmatch `(?s)<li>\s*(<p>)?<strong>(.*?)</strong>(.*?)</li>` . }}
+  {{ if and $li (eq (len (findRE `<li` .)) (len $li)) (eq (len (findRE `<[uo]l` .)) 1) }}
+  <div class="lipat">{{ range $i, $m := $li }}
+    <details{{ if not $i }} open{{ end }}><summary>{{ index $m 2 | safeHTML }}</summary><div>
+      {{- $t := printf "<p>%s" (trim (index $m 3) " \n") }}{{ if not (index $m 1) }}{{ $t = printf "%s</p>" $t }}{{ end }}
+      {{- replaceRE `<p>\s*</p>` "" $t | safeHTML }}</div></details>{{ end }}
+  </div>
+  {{ else }}{{ . | safeHTML }}{{ end }}
+</section>
+{{ end }}
+
+{{ with index $isi "plus-dan-minusnya" }}
+<div class="pasang" id="plus-dan-minusnya">
+  {{ $h := split . "<h3" }}
+  {{ if gt (len $h) 1 }}{{ range after 1 $h }}<section>{{ printf "<h2%s" (replace . "</h3>" "</h2>") | safeHTML }}</section>{{ end }}
+  {{ else }}<section><h2>Plus dan minus</h2>{{ . | safeHTML }}</section>{{ end }}
+</div>
+{{ end }}
+
+{{ with index $isi "kesimpulan" }}<section class="tegas" id="kesimpulan"><h2>Kesimpulan</h2>{{ . | safeHTML }}</section>{{ end }}
+
+<section id="detail"><h2>Detail</h2>
+  <div class="lipat">
+    {{ with $lengkap }}<details id="penjelasan"><summary>Penjelasan lebih lengkap</summary><div>{{ . | safeHTML }}</div></details>{{ end }}
+    {{ $spek := index $isi "spek-dan-kompatibilitas" | default "" }}
+    {{/* Rilis dari tulisan AI bisa basi. Kalau data harian punya rilis, baris itu yang dipakai. */}}
+    {{ if and $f.counts $f.release }}{{ $spek = replaceRE `(?s)<tr>\s*<td>Rilis( terbaru)?</td>.*?</tr>` "" $spek }}{{ end }}
+    <details id="spek-dan-kompatibilitas"><summary>Spek dan fakta</summary><div>
+      {{ $spek | safeHTML }}
+      <table><tbody>
+        {{ if and $f.language (not (findRE `>Bahasa` $spek)) }}<tr><td>Bahasa kode</td><td>{{ $f.language }}</td></tr>{{ end }}
+        {{ if $f.counts }}
+        <tr><td>Rilis</td><td>{{ with $f.release }}{{ . }}{{ else }}Belum ada rilis resmi{{ end }}</td></tr>
+        {{ with $f.pushed }}<tr><td>Update terakhir</td><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+        {{ end }}
+        {{ with $f.content_changed }}<tr><td>Isi halaman berubah</td><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+        {{ range .Params.facts }}{{ if not (findRE `(?i)bintang|stars|fork|struktur|kontribusi|rilis` .label) }}<tr><td>{{ .label }}</td><td>{{ .value }}</td></tr>{{ end }}{{ end }}
+        {{ if $f.name }}<tr><td>Sumber</td><td>{{ with $f.url }}<a href="{{ . }}" rel="noopener" target="_blank">{{ $f.name }}</a>{{ else }}{{ $f.name }}{{ end }}{{ with .Params.repo.readme_url }}{{ if not $web }}, <a href="{{ . }}" rel="noopener" target="_blank">README</a>{{ end }}{{ end }}</td></tr>{{ end }}
+        {{ with $f.updated }}<tr><td>Terakhir dicek</td><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+        <tr><td>Penulis</td><td>AI{{ with .Params.model }} ({{ . }}){{ end }}, {{ .Date | time.Format ":date_long" }}</td></tr>
+      </tbody></table>
+      {{ if and (not $f.counts) (not $web) }}<p class="kecil">Stars, forks dan tanggal belum terbaca dari {{ $f.label }}. Cek harian akan mengisinya.</p>{{ end }}
+    </div></details>
+    {{ with index $isi "catatan-keamanan" }}<details id="catatan-keamanan"><summary>Catatan keamanan</summary><div>{{ . | safeHTML }}</div></details>{{ end }}
+    {{ with index $isi "alternatif-lain" }}<details id="alternatif-lain"><summary>Alternatif lain</summary><div class="fitur">{{ partial "titik.html" . }}</div></details>{{ end }}
+    {{ with index $isi "yang-sering-ditanyakan" }}<details id="yang-sering-ditanyakan"><summary>Yang sering ditanyakan</summary><div>{{ . | safeHTML }}</div></details>{{ end }}
+    {{/* Bagian yang ditambah sendiri di file markdown. */}}
+    {{ range $b.urut }}{{ if not (in $dipakai .) }}<details id="{{ . }}"><summary>{{ index $b.judul . }}</summary><div>{{ index $isi . | safeHTML }}</div></details>{{ end }}{{ end }}
+    <details id="riwayat"><summary>Riwayat perubahan</summary><div>
+      {{ $hist := partial "history.html" . }}
+      {{ $penting := slice }}{{ $awal := dict }}
+      {{ range $hist }}{{ $h := . }}
+        {{ with where .changes "minor" "!=" true }}{{ $penting = $penting | append (dict "date" $h.date "changes" .) }}{{ end }}
+        {{ range where .changes "field" "stars" }}{{ if .from }}{{ $awal = dict "from" .from "date" $h.date }}{{ end }}{{ end }}
       {{ end }}
-    </ol>{{ if gt (len $hist) 10 }}</details>{{ end }}
-    <p class="muted small">Fakta repo dicek otomatis setiap hari. Rilis, lisensi dan lonjakan stars atau forks (minimal 5% atau 100) dicatat sebagai perubahan, geseran kecil masuk angka harian. <a href="{{ "perubahan/" | relURL }}">Lihat perubahan semua review</a>.</p>
-  </section>
+      <table><tbody>
+      {{ range $i, $h := $penting }}
+      {{ if eq $i 10 }}</tbody></table><details><summary>Lihat riwayat lebih lama</summary><table><tbody>{{ end }}
+      <tr><td><time datetime="{{ $h.date }}">{{ time.Format ":date_medium" $h.date }}</time></td><td>{{ partial "changes.html" (dict "changes" $h.changes "url" "") }}</td></tr>
+      {{ end }}
+      </tbody></table>{{ if gt (len $penting) 10 }}</details>{{ end }}
+      <p class="kecil">{{ if and $awal $f.counts }}Angka harian: stars {{ $awal.from }} → {{ lang.FormatNumber 0 $f.stars }} sejak {{ time.Format ":date_medium" $awal.date }}. {{ end }}<a href="{{ "perubahan/" | relURL }}">Lihat semua perubahan</a></p>
+    </div></details>
+  </div>
+</section>
+<script>
+(function () {
+  // Buka bagian lipat yang dituju alamat (#riwayat dan sejenisnya).
+  function buka() {
+    var el; try { el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el) return;
+    for (var d = el; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
+    el.scrollIntoView();
+  }
+  window.addEventListener("hashchange", buka); buka();
+  [].forEach.call(document.querySelectorAll("button.salin"), function (b) {
+    var t;
+    b.hidden = false;
+    b.addEventListener("click", function () { salinTeks(b.parentNode.querySelector("code").textContent.replace(/\n$/, ""), function (ok) {
+      b.textContent = ok ? "Disalin" : "Gagal";
+      clearTimeout(t); t = setTimeout(function () { b.textContent = "Salin"; }, 2000);
+    }); });
+  });
+})();
+</script>
 
-  <section class="sec" id="sumber">
-    <h2>Sumber</h2>
-    <ul>
-      {{ with $f.url }}<li><a href="{{ . }}" rel="noopener" target="_blank">{{ if eq $f.source "web" }}Halaman asli ({{ $f.name }}){{ else }}{{ $f.name }} di {{ $f.label }}{{ end }}</a></li>{{ end }}
-      {{ with .Params.repo.readme_url }}{{ if ne $f.source "web" }}<li><a href="{{ . }}" rel="noopener" target="_blank">README</a></li>{{ end }}{{ end }}
-      {{ with $f.homepage }}<li><a href="{{ . }}" rel="noopener" target="_blank">Website proyek</a></li>{{ end }}
-    </ul>
-    <p class="muted small">Ditulis dengan AI{{ with .Params.model }} ({{ . }}){{ end }} pada {{ .Date | time.Format ":date_long" }}.</p>
-  </section>
-
-  {{ with site.Params.giscus }}{{ if and .repo .repoId .categoryId }}
-  <section class="sec comments" id="komentar">
-    <h2>Komentar</h2>
-    <p class="muted small">Masuk dengan akun GitHub untuk berkomentar.</p>
+{{ with site.Params.giscus }}{{ if and .repo .repoId .categoryId }}
+<section id="komentar"><h2>Komentar</h2>
     <div id="giscus-box"></div>
     <script>
     (function () {
@@ -191,45 +303,8 @@
     })();
     </script>
     <noscript>Aktifkan JavaScript untuk melihat komentar.</noscript>
-  </section>
-  {{ end }}{{ end }}
-</article>
-
-<aside>
-  <div class="box">
-    <p class="box-title">Fakta cepat <span class="script">dari sumbernya</span></p>
-    <table class="facts">
-      <tr><th>Sumber</th><td>{{ $f.label }}</td></tr>
-      <tr><th>{{ if eq $f.source "web" }}Halaman{{ else }}Repo{{ end }}</th><td>{{ $f.name }}</td></tr>
-      {{ if $f.counts }}
-      <tr><th>Stars</th><td>★ {{ lang.FormatNumber 0 $f.stars }}</td></tr>
-      <tr><th>Forks</th><td>{{ lang.FormatNumber 0 $f.forks }}</td></tr>
-      {{ end }}
-      {{ with $f.language }}<tr><th>Bahasa</th><td>{{ . }}</td></tr>{{ end }}
-      {{ with $f.license }}<tr><th>Lisensi</th><td>{{ . }}</td></tr>{{ end }}
-      {{ range first 1 (.GetTerms "categories") }}<tr><th>Kategori</th><td>{{ .LinkTitle }}</td></tr>{{ end }}
-      {{ with .Params.difficulty }}<tr><th>Instalasi</th><td>{{ . }}</td></tr>{{ end }}
-      {{ if $f.counts }}
-      {{ with $f.created }}<tr><th>Dibuat</th><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
-      {{ with $f.pushed }}<tr><th>Update terakhir</th><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
-      <tr><th>Rilis</th><td>{{ with $f.release }}{{ . }}{{ else }}Belum ada rilis resmi{{ end }}</td></tr>
-      {{ end }}
-      {{ if $f.gh_archived }}<tr><th>Status</th><td>Diarsipkan pemiliknya (hanya baca)</td></tr>{{ end }}
-      {{ if not $f.available }}<tr><th>Status</th><td>Tidak ditemukan atau privat</td></tr>{{ end }}
-      {{ with $f.content_changed }}<tr><th>Isi halaman berubah</th><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
-      {{ range .Params.facts }}<tr><th>{{ .label }}</th><td>{{ .value }}</td></tr>{{ end }}
-      {{ with $f.updated }}<tr><th>Diperbarui</th><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
-    </table>
-    {{ if and (not $f.counts) (ne $f.source "web") }}<p class="note">Stars, forks dan tanggal belum terbaca dari {{ $f.label }}. Cek harian akan mengisinya.</p>{{ end }}
-  </div>
-  {{ with first 3 (site.RegularPages.Related .) }}
-  <div class="box">
-    <p class="box-title">Repo terkait <span class="script">mirip-mirip</span></p>
-    {{ range . }}{{ $o := partial "live.html" . }}<a class="mini" href="{{ .RelPermalink }}"><b>{{ .Title }}</b><span>{{ .Description }}</span>{{ if $o.counts }}<small>★ {{ lang.FormatNumber 0 $o.stars }}</small>{{ end }}</a>{{ end }}
-  </div>
-  {{ end }}
-</aside>
-</div>
+</section>
+{{ end }}{{ end }}
 {{ with site.Params.views.endpoint }}
 {{/* Hitung satu kali baca (lihat telegram-worker/src/views.js). Tidak ada cookie dan tidak ada data pribadi yang dikirim. */}}
 <script>

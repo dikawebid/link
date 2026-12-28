@@ -10,7 +10,7 @@ WORKFLOW_FILE = "generate.yml"
 ADMIN_WORKFLOW_FILE = "admin.yml"
 # Alamat situs GitHub Pages, ditampilkan di form setelah kirim
 SITE_URL = "https://dika.web.id/link/"
-SITE_NAME = "Repo Review"
+SITE_NAME = "Ulik"
 # Opsional: chat id Telegram yang juga dikabari untuk kiriman dari form
 FORM_NOTIFY_CHAT_ID = ""
 # Opsional: asal situs yang boleh mengirim hitungan baca, pisahkan koma. Kosong = asal SITE_URL (http dan https).

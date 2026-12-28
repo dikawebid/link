@@ -1,13 +1,11 @@
 {{ define "main" }}
-<nav class="crumb"><a href="{{ site.Home.RelPermalink }}">Beranda</a> / <span>{{ .Title }}</span></nav>
-<section class="hero hero-list">
-  <p class="eyebrow">{{ if eq .Kind "taxonomy" }}Jelajahi{{ else if eq .Type "categories" }}Kategori{{ else if eq .Type "tags" }}Tag{{ else }}Daftar{{ end }}</p>
-  <h1 class="display">{{ .Title }}</h1>
-  {{ if eq .Kind "term" }}<p class="lead">{{ len .Pages }} review</p>{{ end }}
-</section>
 {{ if eq .Kind "taxonomy" }}
-<div class="tags big">{{ range .Data.Terms.ByCount }}<a class="chip" href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <small>{{ .Count }}</small></a>{{ end }}</div>
+{{ partial "topik.html" . }}
 {{ else }}
-<div class="grid">{{ range .Pages.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+<div class="kepala">
+  {{ if eq .Kind "term" }}<p class="meta"><a href="{{ "topik/" | relURL }}">Topik</a></p>{{ end }}
+  <h1>{{ if eq .Kind "term" }}{{ .Title }}{{ else }}Semua review{{ end }}</h1>
+</div>
+<div class="daftar">{{ range .Pages.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
 {{ end }}
 {{ end }}

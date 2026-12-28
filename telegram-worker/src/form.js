@@ -56,7 +56,7 @@ function page(env, title, body, status = 200) {
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
 <title>${esc(title)}</title><style>${CSS}</style></head>
-<body><header class="top"><div class="wrap"><span class="brand">${esc(env.SITE_NAME || "Repo Review")}</span>${site}</div></header>
+<body><header class="top"><div class="wrap"><span class="brand">${esc(env.SITE_NAME || "Ulik")}</span>${site}</div></header>
 <main class="wrap">${body}</main></body></html>`;
   return new Response(html, {
     status,

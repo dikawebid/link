@@ -5,31 +5,25 @@
 {{ end }}
 {{ $dates := slice }}{{ range $items }}{{ $dates = $dates | append .date }}{{ end }}
 {{ $dates = sort (uniq $dates) "value" "desc" }}
-<nav class="crumb"><a href="{{ site.Home.RelPermalink }}">Beranda</a> / <span>{{ .Title }}</span></nav>
-<section class="hero hero-list">
-  <p class="eyebrow">Riwayat</p>
-  <h1 class="display">{{ .Title }}</h1>
-  <p class="lead">Review yang baru ditulis, ditulis ulang, atau faktanya berubah. Fakta repo dicek otomatis setiap hari.</p>
-</section>
-{{ if $dates }}
-<div class="feed-bar" id="feed-bar" hidden>
-  <label class="switch"><input type="checkbox" id="minor-toggle"><span class="switch-track" aria-hidden="true"></span>Tampilkan angka harian</label>
-  <span class="muted small">Stars, forks, issue dan push yang bergeser sedikit</span>
+<div class="kepala">
+  <h1>Perubahan</h1>
+  <p>Review yang baru ditulis, ditulis ulang, atau faktanya berubah.</p>
+  {{ if $dates }}<label class="switch" id="feed-bar" hidden><input type="checkbox" role="switch" id="minor-toggle"><span class="switch-track" aria-hidden="true"></span>Tampilkan angka harian</label>{{ end }}
 </div>
+{{ if $dates }}
 <div class="feed" id="feed">
   {{ range $dates }}{{ $d := . }}{{ $rows := where $items "date" $d }}
   {{ $notable := false }}{{ range $rows }}{{ if where .changes "minor" "!=" true }}{{ $notable = true }}{{ end }}{{ end }}
-  <section class="feed-day"{{ if not $notable }} data-minor-only{{ end }}>
-    <h2 class="feed-date"><time datetime="{{ $d }}">{{ time.Format ":date_long" $d }}</time></h2>
-    <ol class="feed-list">
+  <section{{ if not $notable }} data-minor-only{{ end }}>
+    <h2><time datetime="{{ $d }}">{{ time.Format ":date_medium" $d }}</time></h2>
+    <div>
       {{ range sort $rows "page.Title" }}
-      <li class="feed-row"{{ if not (where .changes "minor" "!=" true) }} data-minor-only{{ end }}>
-        <a class="feed-title" href="{{ .page.RelPermalink }}#riwayat">{{ .page.Title }}</a>
-        {{ with .page.Params.categories }}<span class="card-eyebrow">{{ index . 0 }}</span>{{ end }}
-        {{ partial "changes.html" .changes }}
-      </li>
+      <div class="ubah"{{ if not (where .changes "minor" "!=" true) }} data-minor-only{{ end }}>
+        <h3><a href="{{ .page.RelPermalink }}">{{ .page.Title }}</a></h3>
+        {{ partial "changes.html" (dict "changes" .changes "url" .page.RelPermalink) }}
+      </div>
       {{ end }}
-    </ol>
+    </div>
   </section>
   {{ end }}
 </div>
@@ -37,12 +31,13 @@
 (function () {
   var bar = document.getElementById("feed-bar"), feed = document.getElementById("feed"), t = document.getElementById("minor-toggle");
   if (!bar || !feed || !t) return;
+  function set() { feed.classList.toggle("quiet", !t.checked); }
   bar.hidden = false;
-  feed.classList.add("quiet");
-  t.addEventListener("change", function () { feed.classList.toggle("quiet", !t.checked); });
+  t.addEventListener("change", set);
+  set();
 })();
 </script>
 {{ else }}
-<p class="empty">Belum ada perubahan yang tercatat.</p>
+<p>Belum ada perubahan yang tercatat.</p>
 {{ end }}
 {{ end }}

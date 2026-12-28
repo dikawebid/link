@@ -80,5 +80,34 @@ func TestSiteBuildUnderSubpath(t *testing.T) {
 		if !strings.Contains(string(b), "id=riwayat") || !strings.Contains(string(b), "Review ditulis") {
 			t.Errorf("%s: bagian riwayat tidak lengkap", p)
 		}
+		// Isi artikel dipecah per judul "## " lalu disusun ulang; jangan ada yang hilang.
+		if !strings.Contains(string(b), "id=bagikan") {
+			t.Errorf("%s: tombol bagikan tidak ada", p)
+		}
+		md, err := os.ReadFile(filepath.Join("site", "content", "repo", filepath.Base(filepath.Dir(p))+".md"))
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		for title, id := range map[string]string{
+			"Fitur yang paling kepakai": "fitur-yang-paling-kepakai", "Cara install": "cara-install",
+			"Gratis atau bayar?": "gratis-atau-bayar", "Plus dan minusnya": "plus-dan-minusnya",
+			"Spek dan kompatibilitas": "spek-dan-kompatibilitas", "Catatan keamanan": "catatan-keamanan",
+			"Alternatif lain": "alternatif-lain", "Kesimpulan": "kesimpulan", "Yang sering ditanyakan": "yang-sering-ditanyakan",
+		} {
+			if strings.Contains(string(md), "\n## "+title+"\n") && !strings.Contains(string(b), "id="+id) {
+				t.Errorf("%s: bagian %q tidak tampil", p, title)
+			}
+		}
+	}
+
+	// Topik menggantikan daftar kategori dan tag, dan alamat lamanya tetap ada.
+	for _, p := range []string{"topik", "categories", "tags"} {
+		b, err := os.ReadFile(filepath.Join(out, p, "index.html"))
+		if err != nil {
+			t.Errorf("halaman %s tidak dibuat: %v", p, err)
+		} else if !strings.Contains(string(b), "class=topik") {
+			t.Errorf("halaman %s tidak memuat daftar topik", p)
+		}
 	}
 }

@@ -1,8 +1,10 @@
-# repo-review
+# Ulik (repo-review)
+
+**Ulik** adalah nama situsnya: review repo open-source berbahasa Indonesia, langsung ke intinya. `repo-review` tetap nama alat di repo ini.
 
 Tempel link repo (GitHub, GitLab, Codeberg) atau halaman web mana saja, AI menulis review lengkap dengan susunan seperti katalog Repo Rahasia
-(contoh: dika.web.id/link/review/pectin): putusan singkat, cocok buat siapa, fitur, spek, gratis atau bayar,
-cara install, plus minus, catatan keamanan, alternatif, kesimpulan, FAQ, fakta cepat dan sumber.
+(contoh: dika.web.id/link/review/pectin): cocok dan lewati kalau, fitur, cara install, plus minus, kesimpulan,
+spek dan fakta, catatan keamanan, alternatif, FAQ, riwayat perubahan dan sumber.
 
 Hasilnya file markdown di `site/content/repo/`, lalu Hugo membangunnya jadi web statis di GitHub Pages.
 
@@ -15,7 +17,7 @@ Panduan pasang langkah demi langkah untuk dikawebid/link dan dika.web.id/link: [
 | Generator review | Go 1.22, hanya pustaka standar (tanpa dependensi luar) | Perintah `gen` (tulis review), `refresh` (cek harian), `admin` (arsip) dan `serve` (versi web lama) |
 | AI | API chat yang kompatibel dengan OpenAI (`/chat/completions`) | Menulis isi review dari README dan data repo; bisa OpenAI, OpenRouter, vLLM, 9router atau server lain yang sejenis |
 | Sumber data | API GitHub, API GitLab, API Gitea/Forgejo (Codeberg), halaman web biasa | Metadata repo (stars, forks, lisensi, rilis), README, gambar dan video untuk galeri |
-| Situs | Hugo 0.172 (situs statis), HTML, CSS dan sedikit JavaScript tanpa framework | Halaman katalog, halaman review, kategori, pencarian dan urutan katalog |
+| Situs | Hugo 0.172 (situs statis), HTML, CSS dan sedikit JavaScript tanpa framework | Beranda, halaman review, topik (kategori dan tag), perubahan, pencarian dan urutan |
 | Otomatisasi | GitHub Actions: `generate.yml`, `deploy.yml`, `refresh.yml`, `admin.yml` | Buat review, deploy situs, cek harian jam 01.17 WIB, arsip dan pulihkan |
 | Hosting situs | GitHub Pages dengan domain sendiri (`dika.web.id/link/`) | Menyajikan situs statis hasil build Hugo |
 | Bot, form, penghitung baca | Cloudflare Workers (JavaScript biasa, tanpa dependensi npm), dipasang dengan `wrangler` | Bot Telegram, form web berpassword, penghitung baca (`/hit`, `/views`) |
@@ -36,11 +38,11 @@ Panduan pasang langkah demi langkah untuk dikawebid/link dan dika.web.id/link: [
 
 Kalau beberapa kiriman datang bersamaan, workflow `generate.yml`, `admin.yml` dan `refresh.yml` mengantre (sampai 100, `queue: max`) dan jalan satu per satu.
 
-Angka di "Fakta cepat" diambil dari GitHub, bukan dari AI.
+Angka stars, rilis dan tanggal diambil dari GitHub, bukan dari AI.
 
 ### Sumber yang didukung
 
-| Link | Yang dibaca | Fakta cepat |
+| Link | Yang dibaca | Fakta |
 |---|---|---|
 | GitHub | API + README | stars, forks, lisensi, bahasa, rilis, tanggal |
 | GitLab (gitlab.com, atau host di `GITLAB_HOSTS`) | API + README | sama seperti GitHub |
@@ -52,8 +54,8 @@ Link ke localhost, jaringan lokal atau alamat IP privat ditolak.
 ### Screenshot dan video
 
 Generator mengambil gambar dan video dari README (atau og:image dan gambar di halaman web): badge, logo, ikon kecil,
-SVG dan versi gambar mode gelap dilewati, video GitHub (user-attachments) dan YouTube ikut. Hasilnya tampil sebagai galeri
-"Tampilan" di halaman review. Gambar tetap diambil dari server aslinya.
+SVG dan versi gambar mode gelap dilewati, video GitHub (user-attachments) dan YouTube ikut. Di halaman review, gambar pertama
+tampil di atas dan sisanya dibuka lewat "Lihat N gambar". Gambar tetap diambil dari server aslinya.
 
 ### Cek harian dan riwayat
 
@@ -66,7 +68,7 @@ Workflow `refresh.yml` jalan setiap hari jam 01.17 WIB (dan bisa dijalankan manu
   dan dibuang setelah 30 hari;
 - commit dan deploy ulang hanya kalau ada yang berubah.
 
-Halaman review menampilkan tanggal "Diperbarui" di Fakta cepat dan bagian "Riwayat perubahan" (selalu tampil,
+Halaman review menampilkan tanggal "Terakhir dicek" di "Spek dan fakta" dan bagian "Riwayat perubahan" (keduanya di "Detail",
 paling bawah "Review ditulis"). Halaman `/perubahan/` mengumpulkan riwayat semua review per tanggal.
 Isi review (teks AI) tidak ditulis ulang otomatis; pakai `gen -force` atau `/force` di bot kalau perlu.
 Setiap penulisan ulang ikut tercatat di riwayat beserta bagian review yang berubah (misalnya Fitur, Cara install,
@@ -77,7 +79,7 @@ cukup menjaganya tetap aktif; kalau berhenti, aktifkan lagi di tab Actions.
 
 ### Pencarian, urutan katalog dan penghitung baca
 
-Halaman depan punya kotak cari (judul, ringkasan, repo, bahasa, kategori, tag, topik; disaring langsung di browser), pilihan urutan (terbaru diulas, stars terbanyak, baru diupdate, paling banyak dibaca) dan filter kategori.
+Halaman depan punya kotak cari (judul, ringkasan, repo, bahasa, kategori, tag, topik; disaring langsung di browser), pilihan urutan (Terbaru, Stars, Diupdate, Paling banyak dibaca) dan filter kategori.
 "Paling banyak dibaca" memakai penghitung di Cloudflare Worker (`telegram-worker/src/views.js`, KV `VIEWS`) dan baru tampil
 kalau `[params.views] endpoint` di `site/hugo.toml` diisi alamat Worker. Cara pasang ada di `docs/PANDUAN.md` bagian 8b.
 
@@ -91,7 +93,7 @@ Lewat bot Telegram:
 Perintah ini menjalankan workflow `admin.yml`, lalu bot membalas hasilnya. Review yang diarsipkan dilewati cek harian
 sampai dipulihkan. Di komputer sendiri: `go run . admin arsip pectin`.
 
-Ini berbeda dari status "Diarsipkan pemiliknya" di Fakta cepat, yang artinya repo-nya sendiri diarsipkan (hanya baca) oleh pemiliknya.
+Ini berbeda dari keterangan "sudah diarsipkan pemiliknya" di halaman review, yang artinya repo-nya sendiri diarsipkan (hanya baca) oleh pemiliknya.
 
 ### Komentar (login GitHub)
 
@@ -162,7 +164,8 @@ Opsi `gen`: `-force` tulis ulang, `-out` folder lain, `-from-json file.json` uba
 
 Perintah lain: `go run . refresh` (cek fakta semua review), `go run . admin arsip|pulihkan|daftar [slug]`.
 
-Markdown hasilnya boleh diedit tangan. Bagian bernomor (01, 02, ...) dibuat otomatis dari judul `##`.
+Markdown hasilnya boleh diedit tangan. Halaman review menyusun ulang bagiannya dari judul `##`
+(`site/layouts/repo/single.html`): judul bawaan punya tempat tetap, judul `##` lain yang kamu tambah tampil di "Detail".
 
 Versi web lama (form + katalog dinamis) masih ada: `go run . serve`.
 
