@@ -262,7 +262,7 @@ function salinTeks(s, done) {
     var el; try { el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
     if (!el) return;
     for (var d = el; d; d = d.parentElement) if (d.tagName === "DETAILS") d.open = true;
-    el.scrollIntoView();
+    el.scrollIntoView({ behavior: "instant" });
   }
   window.addEventListener("hashchange", buka); buka();
   [].forEach.call(document.querySelectorAll("button.salin"), function (b) {
