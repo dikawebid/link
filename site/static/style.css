@@ -86,7 +86,7 @@ main:has(>.daftar,>#katalog,>.topik,>.feed){gap:36px}
 .switch input:checked+.switch-track{background:var(--track-on)}
 .switch input:checked+.switch-track::before{transform:translateX(16px)}
 .switch input:focus-visible+.switch-track{outline:2px solid var(--blue);outline-offset:2px}
-.feed section{display:flex;gap:32px;padding:26px 0;border-top:1px solid var(--line)}
+.feed section{flex-direction:row;gap:32px;padding:26px 0;border-top:1px solid var(--line)}
 .feed h2{flex:0 0 120px;font:500 16px/28px var(--sans);letter-spacing:0;color:var(--muted)}
 .feed section>div{display:flex;flex-direction:column;gap:18px;flex:1 1 0;min-width:0}
 .ubah{font-variant-numeric:tabular-nums}
