@@ -58,7 +58,8 @@ main:has(>.daftar,>#katalog,>.topik,>.feed){gap:36px}
 .meta,.kecil,figcaption,.harian{font-size:15px;line-height:22px;color:var(--muted)}
 .meta a{color:inherit}
 .lead{font-size:21px;line-height:32px}
-main p,main li,main figcaption,main blockquote{max-width:720px}
+main p,main li,main figcaption,main blockquote{max-width:720px;text-wrap:pretty}
+.kepala p{max-width:none}
 .empty{padding:28px 0;border-top:1px solid var(--line)}
 
 /* Beranda */
