@@ -71,7 +71,7 @@ func textOf(r *Review) translatable {
 
 func translateMessages(r *Review) []chatMessage {
 	src, _ := json.Marshal(textOf(r))
-	system := "You translate reviews of open-source projects from Indonesian to clear, casual English. Rules:\n" +
+	system := "You translate reviews of repos, apps and websites from Indonesian to clear, casual English. Rules:\n" +
 		"- Translate only. Add nothing, drop nothing, and keep every number, name, link and claim as it is.\n" +
 		"- Where the text says a claim comes from the project or its README, keep saying so.\n" +
 		"- Keep product names, commands, file names and code unchanged.\n" +

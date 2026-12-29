@@ -1,6 +1,6 @@
 # Ulik (repo-review)
 
-**Ulik** adalah nama situsnya: review repo open-source berbahasa Indonesia, langsung ke intinya. `repo-review` tetap nama alat di repo ini.
+**Ulik** adalah nama situsnya: tempat simpan link (repo, aplikasi, situs web) sekalian review-nya. Tagline: "Simpan link-nya, sekalian diulik." `repo-review` tetap nama alat di repo ini.
 
 Tempel link repo (GitHub, GitLab, Codeberg) atau halaman web mana saja, AI menulis review lengkap dengan susunan seperti katalog Repo Rahasia
 (contoh: dika.web.id/link/review/pectin): cocok dan lewati kalau, fitur, cara install, plus minus, kesimpulan,

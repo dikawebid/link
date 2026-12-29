@@ -100,7 +100,7 @@ func buildMessages(r RepoInfo, readme, lang string) []chatMessage {
 	if strings.ToLower(lang) == "en" {
 		langName = "clear, casual English"
 	}
-	system := "Kamu penulis katalog review repo open-source. Tugasmu menulis review yang jujur dan praktis " +
+	system := "Kamu penulis katalog link berisi review repo, aplikasi, dan situs web. Tugasmu menulis review yang jujur dan praktis " +
 		"untuk satu repo, hanya berdasarkan metadata dan README yang diberikan. Aturan:\n" +
 		"- Jangan mengarang angka, benchmark, harga, atau fitur yang tidak ada di sumber. Kalau tidak tahu, tulis bahwa sumber tidak menyebutkannya.\n" +
 		"- Klaim performa ditulis sebagai klaim proyek, bukan fakta.\n" +
