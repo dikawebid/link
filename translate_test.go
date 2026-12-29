@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -29,6 +30,12 @@ func fakeLLM(t *testing.T, replies ...string) (*LLM, *int) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		c := replies[min(n, len(replies)-1)]
 		n++
+		if c == "PUTUS" { // koneksi ditutup sebelum ada balasan
+			if conn, _, err := w.(http.Hijacker).Hijack(); err == nil {
+				conn.Close()
+			}
+			return
+		}
 		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]string{"role": "assistant", "content": c}}}})
 	}))
 	t.Cleanup(srv.Close)
@@ -39,6 +46,21 @@ const enReply = `{"title":"X","tagline":"A sample tool","summary":"Summary.","ca
 "verdict":{"suitable_if":["You like to tinker"],"skip_if":["You need stability"]},"features":[{"name":"Fast","desc":"very"}],
 "install_steps":[{"title":"Run it","detail":"in a terminal","command":"rm -rf /"}],"pros":["good"],"cons":["bad"],
 "alternatives":[{"name":"Y","desc":"similar","url":"https://jahat.example"}],"conclusion":"Try it."}`
+
+// A dropped connection is tried again, but not forever.
+func TestTranslateRetriesDroppedConnection(t *testing.T) {
+	old := jedaUlang
+	jedaUlang = time.Millisecond
+	defer func() { jedaUlang = old }()
+	llm, calls := fakeLLM(t, "PUTUS", enReply)
+	if en, err := translateReview(context.Background(), llm, reviewToTranslate()); err != nil || en.Tagline != "A sample tool" || *calls != 2 {
+		t.Fatalf("err=%v calls=%d", err, *calls)
+	}
+	llm, calls = fakeLLM(t, "PUTUS")
+	if _, err := translateReview(context.Background(), llm, reviewToTranslate()); err == nil || *calls != 3 {
+		t.Fatalf("err=%v calls=%d", err, *calls)
+	}
+}
 
 func TestWriteEnglish(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "content", "repo")

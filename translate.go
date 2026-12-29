@@ -33,6 +33,7 @@ var difficultyEN = map[string]string{"pemula": "Beginner", "menengah": "Intermed
 var categoryEN = map[string]string{
 	"ai & llm": "AI & LLM", "dev tools": "Dev Tools", "sistem & hp": "System & Mobile", "media": "Media",
 	"produktivitas": "Productivity", "keamanan": "Security", "self-hosted": "Self-hosted",
+	"game & hiburan": "Games & Entertainment",
 }
 
 // translatable is the part of a review the AI may touch.
@@ -136,13 +137,23 @@ func mergeTranslation(orig, en *Review) (*Review, error) {
 	return &out, nil
 }
 
-// translateReview asks the AI for the English text, twice at most.
+// jedaUlang is the pause before asking the AI again after a failed request.
+var jedaUlang = 5 * time.Second
+
+// translateReview asks the AI for the English text, three times at most: the
+// connection may drop halfway, or the answer may be incomplete.
 func translateReview(ctx context.Context, llm *LLM, r *Review) (*Review, error) {
 	var last error
-	for try := 0; try < 2; try++ {
+	for try := 0; try < 3; try++ {
 		content, err := llm.Chat(ctx, translateMessages(r))
 		if err != nil {
-			return nil, err
+			last = err
+			select {
+			case <-ctx.Done():
+				return nil, last
+			case <-time.After(jedaUlang):
+			}
+			continue
 		}
 		en, err := parseReviewJSON(content)
 		if err == nil {
