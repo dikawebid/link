@@ -1,0 +1,35 @@
+{
+  "source": "github",
+  "full_name": "ifqygazhar/agent-trap-firewall",
+  "url": "https://github.com/ifqygazhar/agent-trap-firewall",
+  "available": true,
+  "description": "Open-source Rust deception firewall for websites: redirects offensive AI agents and automated scanners into Tetris, fake-admin, and labyrinth decoys with canary traps — wasting attacker time and tokens.",
+  "homepage": "",
+  "language": "Rust",
+  "license": "Other",
+  "topics": [],
+  "archived": false,
+  "stars": 7,
+  "forks": 1,
+  "open_issues": 0,
+  "latest_release": "v0.0.1",
+  "latest_release_at": "2026-12-21",
+  "created_at": "2026-12-20",
+  "pushed_at": "2026-12-21",
+  "updated_at": "2026-12-29",
+  "noted_stars": 7,
+  "noted_forks": 1,
+  "history": [
+    {
+      "date": "2026-12-29",
+      "changes": [
+        {
+          "field": "created",
+          "label": "Review ditulis",
+          "from": "",
+          "to": "deepseek-v4-pro"
+        }
+      ]
+    }
+  ]
+}
