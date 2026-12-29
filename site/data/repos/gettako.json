@@ -1,0 +1,35 @@
+{
+  "source": "web",
+  "full_name": "",
+  "url": "",
+  "available": false,
+  "description": "",
+  "homepage": "",
+  "language": "",
+  "license": "",
+  "topics": [],
+  "archived": false,
+  "stars": 0,
+  "forks": 0,
+  "open_issues": 0,
+  "latest_release": "",
+  "latest_release_at": "",
+  "created_at": "",
+  "pushed_at": "",
+  "updated_at": "",
+  "noted_stars": 0,
+  "noted_forks": 0,
+  "history": [
+    {
+      "date": "2026-12-29",
+      "changes": [
+        {
+          "field": "created",
+          "label": "Review ditulis",
+          "from": "",
+          "to": "deepseek-v4-pro"
+        }
+      ]
+    }
+  ]
+}
