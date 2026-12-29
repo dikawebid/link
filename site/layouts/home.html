@@ -33,6 +33,7 @@
   {{ if not $repos }}<p>{{ i18n "belum_ada" }}</p>{{ end }}
   <p class="empty" id="kosong" role="status" hidden>{{ i18n "kosong" }}</p>
   <div class="daftar" id="katalog-grid">{{ range $repos }}{{ partial "card.html" . }}{{ end }}</div>
+  {{ if $repos }}{{ partial "halaman.html" . }}{{ end }}
 </div>
 {{ if $repos }}
 <script>
@@ -41,7 +42,7 @@
   if (!bar || !grid) return;
   var sort = document.getElementById("sort"), cats = [].slice.call(document.querySelectorAll("#cat button")), kat = "";
   var search = document.getElementById("q"), empty = document.getElementById("kosong");
-  var cards = [].slice.call(grid.querySelectorAll(".item")), views = {};
+  var cards = [].slice.call(grid.querySelectorAll(".item")), views = {}, halaman = bagiHalaman(grid);
   var endpoint = {{ $endpoint }};
   function num(c, k) { var n = parseFloat(c.getAttribute("data-" + k)); return isNaN(n) ? 0 : n; }
   // Huruf kecil tanpa tanda aksen, supaya "café" cocok dengan "cafe".
@@ -56,7 +57,9 @@
     kat = k;
     cats.forEach(function (b) { b.setAttribute("aria-pressed", String(b.value === k)); });
   }
-  function apply() {
+  // Pilihan di bar berubah: kembali ke halaman 1.
+  function ubah() { apply(true); }
+  function apply(awal) {
     var s = sort.value, k = kat, text = search ? search.value.trim() : "";
     var words = norm(text).split(/\s+/).filter(Boolean);
     var list = cards.slice();
@@ -66,31 +69,34 @@
         : (views[b.getAttribute("data-slug")] || 0) - (views[a.getAttribute("data-slug")] || 0);
       return d || cards.indexOf(a) - cards.indexOf(b);
     });
-    var shown = 0;
     list.forEach(function (c) {
       c.hidden = (!!k && c.getAttribute("data-cat") !== k) || !matches(c, words);
-      if (!c.hidden) shown++;
       grid.appendChild(c);
     });
-    if (empty) empty.hidden = shown > 0;
+    list = list.filter(function (c) { return !c.hidden; });
+    if (empty) empty.hidden = list.length > 0;
     var q = new URLSearchParams(location.search);
     if (s === "baru") q.delete("urut"); else q.set("urut", s);
     if (k) q.set("kategori", k); else q.delete("kategori");
     if (text) q.set("q", text); else q.delete("q");
+    if (awal) q.delete("hal");
     var qs = q.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    halaman.tampil(list);
   }
-  var q = new URLSearchParams(location.search);
-  if (q.get("urut") && has(sort, q.get("urut"))) sort.value = q.get("urut");
-  if (q.get("kategori")) pick(q.get("kategori"));
-  sort.addEventListener("change", apply);
-  cats.forEach(function (b) { b.addEventListener("click", function () { pick(b.value); apply(); }); });
-  if (search) {
-    if (q.get("q")) search.value = q.get("q");
-    search.addEventListener("input", apply);
+  function dariAlamat() {
+    var q = new URLSearchParams(location.search), u = q.get("urut");
+    sort.value = u && has(sort, u) ? u : "baru";
+    pick(q.get("kategori") || "");
+    if (search) search.value = q.get("q") || "";
+    apply();
   }
+  sort.addEventListener("change", ubah);
+  cats.forEach(function (b) { b.addEventListener("click", function () { pick(b.value); ubah(); }); });
+  if (search) search.addEventListener("input", ubah);
+  window.addEventListener("popstate", dariAlamat);
   bar.hidden = false;
-  apply();
+  dariAlamat();
   if (!endpoint) return;
   fetch(endpoint.replace(/\/+$/, "") + "/views").then(function (r) {
     if (!r.ok) throw new Error(r.status);

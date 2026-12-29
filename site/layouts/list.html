@@ -6,6 +6,17 @@
   {{ if eq .Kind "term" }}<p class="meta"><a href="{{ i18n "url_topik" | relLangURL }}">{{ i18n "topik" }}</a></p>{{ end }}
   <h1>{{ if eq .Kind "term" }}{{ .Title }}{{ else }}{{ i18n "semua_review" }}{{ end }}</h1>
 </div>
-<div class="daftar">{{ range cond (eq .Kind "term") .Pages.ByDate.Reverse (partial "semua.html" .) }}{{ partial "card.html" . }}{{ end }}</div>
+<div id="katalog">
+<div class="daftar" id="katalog-grid">{{ range cond (eq .Kind "term") .Pages.ByDate.Reverse (partial "semua.html" .) }}{{ partial "card.html" . }}{{ end }}</div>
+{{ partial "halaman.html" . }}
+</div>
+<script>
+(function () {
+  var grid = document.getElementById("katalog-grid"), cards = [].slice.call(grid.querySelectorAll(".item")), halaman = bagiHalaman(grid);
+  function tampil() { halaman.tampil(cards); }
+  window.addEventListener("popstate", tampil);
+  tampil();
+})();
+</script>
 {{ end }}
 {{ end }}

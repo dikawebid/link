@@ -53,6 +53,8 @@ Link ke localhost, jaringan lokal atau alamat IP privat ditolak.
 
 ### Dua bahasa
 
+Daftar review tampil 5 per halaman (`per_halaman` di `site/hugo.toml`).
+
 Situsnya berbahasa Indonesia, dengan versi Inggris di `/en/` (saklar ID/EN di menu atas pindah ke halaman yang sama).
 
 - Setiap review baru ditulis dalam bahasa Indonesia, lalu diterjemahkan AI dan disimpan di `site/content-en/repo/` dengan nama file yang sama.

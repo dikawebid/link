@@ -1,0 +1,55 @@
+{{- /* Bagi daftar review per halaman (params.per_halaman). Taruh setelah #katalog-grid.
+       Semua review tetap ada di HTML, jadi pencarian menjangkau semuanya dan tanpa JavaScript semuanya tampil. */ -}}
+<nav class="halaman" id="halaman" aria-label="{{ i18n "halaman" }}" hidden></nav>
+<script>
+function bagiHalaman(grid) {
+  var nav = document.getElementById("halaman"), per = {{ site.Params.per_halaman | default 5 }}, list = [], hal = baca();
+  function baca() { var n = parseInt(new URLSearchParams(location.search).get("hal"), 10); return n > 0 ? n : 1; }
+  function alamat(n) {
+    var q = new URLSearchParams(location.search);
+    if (n > 1) q.set("hal", n); else q.delete("hal");
+    var s = q.toString();
+    return location.pathname + (s ? "?" + s : "");
+  }
+  function tautan(n, isi, label) {
+    var a = document.createElement("a");
+    a.href = alamat(n); a.setAttribute("data-hal", n);
+    if (label) { a.setAttribute("aria-label", label); a.innerHTML = isi; } else a.textContent = isi;
+    if (!label && n === hal) a.setAttribute("aria-current", "page");
+    return a;
+  }
+  function gambar() {
+    var total = Math.max(1, Math.ceil(list.length / per));
+    hal = Math.min(hal, total);
+    if (baca() !== hal) history.replaceState(null, "", alamat(hal));
+    list.forEach(function (c, i) { c.hidden = i < (hal - 1) * per || i >= hal * per; });
+    nav.hidden = total < 2;
+    nav.textContent = "";
+    if (total < 2) return;
+    var panah = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>', akhir = 0;
+    var prev = tautan(Math.max(1, hal - 1), panah, {{ i18n "hal_prev" }}), next = tautan(Math.min(total, hal + 1), panah, {{ i18n "hal_next" }});
+    prev.className = "prev"; next.className = "next";
+    if (hal === 1) prev.classList.add("mati"); if (hal === total) next.classList.add("mati");
+    nav.appendChild(prev);
+    for (var n = 1; n <= total; n++) {
+      if (n !== 1 && n !== total && Math.abs(n - hal) > 1) continue;
+      // Loncat satu halaman saja: tampilkan nomornya, bukan titik-titik.
+      if (n - akhir === 2) nav.appendChild(tautan(n - 1, String(n - 1)));
+      else if (n - akhir > 2) { var s = document.createElement("span"); s.textContent = "…"; nav.appendChild(s); }
+      nav.appendChild(tautan(n, String(n)));
+      akhir = n;
+    }
+    nav.appendChild(next);
+  }
+  nav.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.pushState(null, "", a.href);
+    hal = baca(); gambar();
+    grid.tabIndex = -1; grid.focus({ preventScroll: true });
+    grid.parentNode.scrollIntoView();
+  });
+  return { tampil: function (l) { list = l; hal = baca(); gambar(); } };
+}
+</script>

@@ -20,6 +20,9 @@ capitalizeListTitles = false
   weight = 2
 
 [params]
+  # Jumlah review per halaman di beranda dan halaman kategori/tag.
+  per_halaman = 5
+
   # Komentar dengan login GitHub (giscus). Kosong = kolom komentar tidak tampil.
   # Isi dari https://giscus.app setelah Discussions diaktifkan (lihat README).
   [params.giscus]
