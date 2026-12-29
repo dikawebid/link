@@ -1,0 +1,38 @@
+{
+  "source": "github",
+  "full_name": "luqni/akal-starter",
+  "url": "https://github.com/luqni/akal-starter",
+  "available": true,
+  "description": "Paket starter resmi untuk menjalankan ekosistem AI lokal Akal (Akal-1B, Nano-270M, Embed, Islamic, MCU IoT, & Akal-Voice-ID TTS/Cloning) 100% offline tanpa GPU. Dilengkapi installer Ollama, panduan GUI, Web RAG lokal, & starter CS WhatsApp.",
+  "homepage": "https://huggingface.co/akal-lm",
+  "language": "C",
+  "license": "MIT",
+  "topics": [
+    "llm",
+    "llm-edge-deployment"
+  ],
+  "archived": false,
+  "stars": 17,
+  "forks": 5,
+  "open_issues": 0,
+  "latest_release": "",
+  "latest_release_at": "",
+  "created_at": "2026-12-22",
+  "pushed_at": "2026-12-28",
+  "updated_at": "2026-12-29",
+  "noted_stars": 17,
+  "noted_forks": 5,
+  "history": [
+    {
+      "date": "2026-12-29",
+      "changes": [
+        {
+          "field": "created",
+          "label": "Review ditulis",
+          "from": "",
+          "to": "deepseek-v4-pro"
+        }
+      ]
+    }
+  ]
+}
