@@ -47,6 +47,16 @@
   <p>{{ i18n "kaki" }}</p>
 </footer>
 <script>
+/* Saklar bahasa bergeser dulu sambil halaman bahasa lain dibuka. */
+(function () {
+  var s = document.getElementById("bahasa");
+  if (!s) return;
+  var awal = s.className;
+  s.addEventListener("click", function (e) {
+    if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) s.classList.toggle("kanan");
+  });
+  window.addEventListener("pageshow", function () { s.className = awal; });
+})();
 (function () {
   var b = document.getElementById("tema");
   if (!b) return;

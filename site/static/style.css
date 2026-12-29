@@ -36,7 +36,13 @@ p,li,td,h1,h2,h3,figcaption{overflow-wrap:break-word}
 .top nav a{display:flex;align-items:center;height:44px;font-size:15px;font-weight:500;color:var(--muted);text-decoration:none}
 .top nav a:hover,.top nav a[aria-current]{color:var(--ink)}
 .top nav a[aria-current]{font-weight:600}
-.top nav .bahasa{min-width:24px;justify-content:center;font-weight:600}
+/* Saklar bahasa: ID di kiri, EN di kanan, tombol geser di bawah bahasa yang aktif */
+.bahasa{--k:29px}
+.bahasa-rel{position:relative;display:flex;padding:3px;border-radius:999px;background:var(--tray);font-size:13px;font-weight:600;line-height:24px;text-align:center}
+.bahasa-rel::before{content:"";position:absolute;top:3px;left:3px;width:var(--k);height:24px;border-radius:999px;background:var(--blue);transition:transform .15s}
+.bahasa-rel span{position:relative;width:var(--k);transition:color .15s}
+.bahasa.kanan .bahasa-rel::before{transform:translateX(var(--k))}
+.bahasa:not(.kanan) .bahasa-rel>span:first-child,.bahasa.kanan .bahasa-rel>span:last-child{color:var(--on)}
 .tema{display:grid;place-items:center;width:44px;height:44px;margin-right:-13px;padding:0;border:0;background:none;color:var(--muted)}
 .tema:hover{color:var(--ink)}
 .i-sun{display:none}
@@ -192,6 +198,8 @@ code{font:.9em/1.5 var(--mono)}
   .lb-next{grid-area:4/2;align-self:start}
   .lb-cap{grid-area:3/1/4/3;padding:16px 20px}
 }
-@media (max-width:365px){.top nav{gap:10px}.top nav a{font-size:14px}.brand{font-size:21px;gap:7px}.top{gap:8px}}
+@media (max-width:400px){.top nav{gap:10px}.top nav a{font-size:14px}.bahasa{--k:25px}.bahasa-rel{font-size:12px}}
+@media (max-width:365px){.brand{font-size:21px;gap:7px}.top{gap:8px}}
+@media (max-width:345px){.top{padding-inline:14px}.top nav{gap:8px}.top nav a{font-size:13px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition:none!important}}
 .meta:empty{display:none}

@@ -53,7 +53,7 @@ Link ke localhost, jaringan lokal atau alamat IP privat ditolak.
 
 ### Dua bahasa
 
-Situsnya berbahasa Indonesia, dengan versi Inggris di `/en/` (tombol EN/ID di menu atas pindah ke halaman yang sama).
+Situsnya berbahasa Indonesia, dengan versi Inggris di `/en/` (saklar ID/EN di menu atas pindah ke halaman yang sama).
 
 - Setiap review baru ditulis dalam bahasa Indonesia, lalu diterjemahkan AI dan disimpan di `site/content-en/repo/` dengan nama file yang sama.
   Ini memakai **satu panggilan AI tambahan** per review; isi variable `REVIEW_ENGLISH=false` untuk mematikannya.
