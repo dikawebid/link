@@ -9,10 +9,17 @@ capitalizeListTitles = false
 [languages.id]
   locale = "id-ID"
   label = "Bahasa Indonesia"
+  contentDir = "content"
+  weight = 1
+
+# Versi Inggris di /en/. Teks tampilannya di i18n/en.toml, isi review-nya di content-en/.
+[languages.en]
+  locale = "en-US"
+  label = "English"
+  contentDir = "content-en"
+  weight = 2
 
 [params]
-  description = "Ulik: review repo open-source berbahasa Indonesia. Cocok buat siapa, cara install, plus minus, dan alternatifnya."
-
   # Komentar dengan login GitHub (giscus). Kosong = kolom komentar tidak tampil.
   # Isi dari https://giscus.app setelah Discussions diaktifkan (lihat README).
   [params.giscus]
@@ -20,7 +27,6 @@ capitalizeListTitles = false
     repoId = "R_kgDOWg3B7g"
     category = "Announcements"
     categoryId = "DIC_kwDOWg3B7s4DOTuN"
-    lang = "id"
 
   # Penghitung baca: alamat Cloudflare Worker (telegram-worker), mis. "https://repo-review-telegram.<akun>.workers.dev".
   # Kosong = halaman review tidak mengirim hitungan dan pilihan "Paling banyak dibaca" tidak tampil.

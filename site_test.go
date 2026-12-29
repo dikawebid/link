@@ -110,4 +110,34 @@ func TestSiteBuildUnderSubpath(t *testing.T) {
 			t.Errorf("halaman %s tidak memuat daftar topik", p)
 		}
 	}
+
+	// Versi Inggris: halaman tetap ada, dan setiap terjemahan tampil lengkap
+	// dengan tautan bolak-balik ke versi Indonesianya.
+	for p, want := range map[string]string{"en/index.html": "Search reviews", "en/topics/index.html": "class=topik", "en/changes/index.html": "Review written"} {
+		b, err := os.ReadFile(filepath.Join(out, filepath.FromSlash(p)))
+		if err != nil || !strings.Contains(string(b), want) {
+			t.Errorf("%s: tidak memuat %q (%v)", p, want, err)
+		}
+	}
+	files, _ := filepath.Glob(filepath.Join("site", "content-en", "repo", "*.md"))
+	for _, f := range files {
+		if isArchived(f) {
+			continue
+		}
+		slug := slugOf(f)
+		b, err := os.ReadFile(filepath.Join(out, "en", "review", slug, "index.html"))
+		if err != nil {
+			t.Errorf("review Inggris %s tidak dibuat: %v", slug, err)
+			continue
+		}
+		for _, want := range []string{"id=key-features", "id=how-to-install", "id=bottom-line", "href=/sub/review/" + slug + "/"} {
+			if !strings.Contains(string(b), want) {
+				t.Errorf("review Inggris %s tidak memuat %q", slug, want)
+			}
+		}
+		orig, _ := os.ReadFile(filepath.Join(out, "review", slug, "index.html"))
+		if !strings.Contains(string(orig), "href=/sub/en/review/"+slug+"/") {
+			t.Errorf("review %s tidak punya tautan ke versi Inggris", slug)
+		}
+	}
 }

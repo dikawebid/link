@@ -1,14 +1,14 @@
 {{ define "main" }}
 {{ $items := slice }}
-{{ range where site.RegularPages "Section" "repo" }}{{ $p := . }}
+{{ range partial "semua.html" . }}{{ $p := . }}
   {{ range partial "history.html" $p }}{{ $items = $items | append (dict "date" .date "page" $p "changes" .changes) }}{{ end }}
 {{ end }}
 {{ $dates := slice }}{{ range $items }}{{ $dates = $dates | append .date }}{{ end }}
 {{ $dates = sort (uniq $dates) "value" "desc" }}
 <div class="kepala">
-  <h1>Perubahan</h1>
-  <p>Review yang baru ditulis, ditulis ulang, atau faktanya berubah.</p>
-  {{ if $dates }}<label class="switch" id="feed-bar" hidden><input type="checkbox" role="switch" id="minor-toggle"><span class="switch-track" aria-hidden="true"></span>Tampilkan angka harian</label>{{ end }}
+  <h1>{{ i18n "perubahan" }}</h1>
+  <p>{{ i18n "perubahan_isi" }}</p>
+  {{ if $dates }}<label class="switch" id="feed-bar" hidden><input type="checkbox" role="switch" id="minor-toggle"><span class="switch-track" aria-hidden="true"></span>{{ i18n "angka_harian" }}</label>{{ end }}
 </div>
 {{ if $dates }}
 <div class="feed" id="feed">
@@ -38,6 +38,6 @@
 })();
 </script>
 {{ else }}
-<p>Belum ada perubahan yang tercatat.</p>
+<p>{{ i18n "tanpa_perubahan" }}</p>
 {{ end }}
 {{ end }}

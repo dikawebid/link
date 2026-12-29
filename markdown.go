@@ -48,10 +48,33 @@ func cell(s string) string { return strings.ReplaceAll(oneLine(s), "|", `\|`) }
 
 func safeLink(s string) string { return funcs["safeURL"].(func(string) string)(s) }
 
+// mdHeads are the section titles in one language. The Hugo template finds the
+// sections by the anchors made from these titles (site/i18n/*.toml, "bagian_*"),
+// so change both together.
+type mdHeads struct {
+	Audience, Features, Specs, SpecsHead, Pricing, Install, ProsCons, Pros, Cons, Security, Alternatives, Conclusion, FAQ string
+}
+
+var headsID = mdHeads{
+	Audience: "Cocok buat siapa?", Features: "Fitur yang paling kepakai", Specs: "Spek dan kompatibilitas",
+	SpecsHead: "| Bagian | Keterangan |", Pricing: "Gratis atau bayar?", Install: "Cara install",
+	ProsCons: "Plus dan minusnya", Pros: "Plusnya", Cons: "Minusnya", Security: "Catatan keamanan",
+	Alternatives: "Alternatif lain", Conclusion: "Kesimpulan", FAQ: "Yang sering ditanyakan",
+}
+
+var headsEN = mdHeads{
+	Audience: "Who is it for?", Features: "Key features", Specs: "Specs and compatibility",
+	SpecsHead: "| Item | Details |", Pricing: "Free or paid?", Install: "How to install",
+	ProsCons: "Pros and cons", Pros: "Pros", Cons: "Cons", Security: "Security notes",
+	Alternatives: "Alternatives", Conclusion: "Bottom line", FAQ: "FAQ",
+}
+
 // ToMarkdown writes one review as a Hugo content file: facts and the
 // verdict in front matter (for the hero and sidebar), the article itself
 // as plain markdown that you can edit by hand.
-func ToMarkdown(r *Review) []byte {
+func ToMarkdown(r *Review) []byte { return toMarkdown(r, headsID) }
+
+func toMarkdown(r *Review, h mdHeads) []byte {
 	var b strings.Builder
 	w := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
 	ri := r.Repo
@@ -105,21 +128,21 @@ func ToMarkdown(r *Review) []byte {
 		w("%s\n\n", strings.TrimSpace(r.Summary))
 	}
 	if len(r.Audience) > 0 {
-		w("## Cocok buat siapa?\n\n")
+		w("## %s\n\n", h.Audience)
 		for _, a := range r.Audience {
 			w("- %s\n", oneLine(a))
 		}
 		w("\n")
 	}
 	if len(r.Features) > 0 {
-		w("## Fitur yang paling kepakai\n\n")
+		w("## %s\n\n", h.Features)
 		for _, f := range r.Features {
 			w("- **%s** %s\n", strings.TrimSpace(oneLine(f.Name)), oneLine(f.Desc))
 		}
 		w("\n")
 	}
 	if len(r.Specs) > 0 {
-		w("## Spek dan kompatibilitas\n\n| Bagian | Keterangan |\n| --- | --- |\n")
+		w("## %s\n\n%s\n| --- | --- |\n", h.Specs, h.SpecsHead)
 		for _, s := range r.Specs {
 			w("| %s | %s |\n", cell(s.Label), cell(s.Value))
 		}
@@ -129,10 +152,10 @@ func ToMarkdown(r *Review) []byte {
 		}
 	}
 	if r.Pricing.Text != "" {
-		w("## Gratis atau bayar?\n\n%s\n\n", strings.TrimSpace(r.Pricing.Text))
+		w("## %s\n\n%s\n\n", h.Pricing, strings.TrimSpace(r.Pricing.Text))
 	}
 	if len(r.Install) > 0 {
-		w("## Cara install\n\n")
+		w("## %s\n\n", h.Install)
 		for i, s := range r.Install {
 			w("%d. **%s**", i+1, oneLine(s.Title))
 			if s.Detail != "" {
@@ -154,16 +177,16 @@ func ToMarkdown(r *Review) []byte {
 		}
 	}
 	if len(r.Pros)+len(r.Cons) > 0 {
-		w("## Plus dan minusnya\n\n")
+		w("## %s\n\n", h.ProsCons)
 		if len(r.Pros) > 0 {
-			w("### Plusnya {.plus}\n\n")
+			w("### %s {.plus}\n\n", h.Pros)
 			for _, p := range r.Pros {
 				w("- %s\n", oneLine(p))
 			}
 			w("\n")
 		}
 		if len(r.Cons) > 0 {
-			w("### Minusnya {.minus}\n\n")
+			w("### %s {.minus}\n\n", h.Cons)
 			for _, c := range r.Cons {
 				w("- %s\n", oneLine(c))
 			}
@@ -171,14 +194,14 @@ func ToMarkdown(r *Review) []byte {
 		}
 	}
 	if len(r.Security) > 0 {
-		w("## Catatan keamanan\n\n")
+		w("## %s\n\n", h.Security)
 		for _, s := range r.Security {
 			w("- %s\n", oneLine(s))
 		}
 		w("\n")
 	}
 	if len(r.Alternative) > 0 {
-		w("## Alternatif lain\n\n")
+		w("## %s\n\n", h.Alternatives)
 		for _, a := range r.Alternative {
 			name := oneLine(a.Name)
 			if u := safeLink(a.URL); u != "" {
@@ -189,10 +212,10 @@ func ToMarkdown(r *Review) []byte {
 		w("\n")
 	}
 	if r.Conclusion != "" {
-		w("## Kesimpulan\n\n%s\n\n", strings.TrimSpace(r.Conclusion))
+		w("## %s\n\n%s\n\n", h.Conclusion, strings.TrimSpace(r.Conclusion))
 	}
 	if len(r.FAQ) > 0 {
-		w("## Yang sering ditanyakan\n\n")
+		w("## %s\n\n", h.FAQ)
 		for _, f := range r.FAQ {
 			w("### %s\n\n%s\n\n", oneLine(f.Q), strings.TrimSpace(f.A))
 		}

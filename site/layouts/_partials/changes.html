@@ -1,33 +1,44 @@
 {{- /* Perubahan satu hari: yang penting satu baris masing-masing, angka harian satu baris tenang.
-       Input: dict "changes" (daftar) dan "url" (alamat review, "" untuk halaman yang sama). */ -}}
+       Input: dict "changes" (daftar) dan "url" (alamat review, "" untuk halaman yang sama).
+       Catatannya ditulis alat Go dalam bahasa Indonesia; nama dan nilainya diterjemahkan di sini. */ -}}
 {{- $url := .url -}}
-{{- /* Nama bagian di catatan -> nama dan jangkar di halaman. Jangkar kosong: bagian itu tidak punya tempat sendiri. */ -}}
+{{- /* Nama bagian di catatan -> kunci teks dan jangkar di halaman. Jangkar kosong: bagian itu tidak punya tempat sendiri. */ -}}
 {{- $bagian := dict
-  "Pembuka" (slice "Sekilas" "sekilas") "Gratis atau bayar?" (slice "Gratis atau bayar" "gratis-atau-bayar")
-  "Putusan singkat" (slice "Cocok dan lewati kalau" "putusan") "Fitur yang paling kepakai" (slice "Fitur utama" "fitur-yang-paling-kepakai")
-  "Plus dan minusnya" (slice "Plus dan minus" "plus-dan-minusnya") "Spek dan kompatibilitas" (slice "Spek dan fakta" "spek-dan-kompatibilitas")
-  "Fakta cepat" (slice "Fakta" "spek-dan-kompatibilitas") "Screenshot" (slice "Gambar" "gambar") "Cocok buat siapa?" (slice "Cocok buat siapa" "")
-  "Judul" (slice "Judul" "") "Tagline" (slice "Deskripsi" "") "Kategori" (slice "Kategori" "") "Tag" (slice "Tag" "")
-  "Tingkat instalasi" (slice "Tingkat instalasi" "") "Label gratis/API key" (slice "Label gratis" "") -}}
+  "Pembuka" (slice "sekilas" "sekilas") "Gratis atau bayar?" (slice "fm_harga" (i18n "bagian_harga"))
+  "Putusan singkat" (slice "fm_putusan" "putusan") "Fitur yang paling kepakai" (slice "fitur_utama" (i18n "bagian_fitur"))
+  "Cara install" (slice "cara_install" (i18n "bagian_install")) "Kesimpulan" (slice "kesimpulan" (i18n "bagian_kesimpulan"))
+  "Catatan keamanan" (slice "keamanan" (i18n "bagian_keamanan")) "Alternatif lain" (slice "alternatif" (i18n "bagian_alternatif"))
+  "Yang sering ditanyakan" (slice "faq" (i18n "bagian_faq"))
+  "Plus dan minusnya" (slice "plus_minus" (i18n "bagian_plusminus")) "Spek dan kompatibilitas" (slice "spek" (i18n "bagian_spek"))
+  "Fakta cepat" (slice "fm_fakta" (i18n "bagian_spek")) "Screenshot" (slice "fm_gambar" "gambar") "Cocok buat siapa?" (slice "cocok_buat" "")
+  "Judul" (slice "fm_judul" "") "Tagline" (slice "fm_deskripsi" "") "Kategori" (slice "kategori" "") "Tag" (slice "fm_tag" "")
+  "Tingkat instalasi" (slice "fm_tingkat" "") "Label gratis/API key" (slice "fm_gratis" "") -}}
+{{- $angka := slice "stars" "forks" "open_issues" -}}
 {{- range where .changes "minor" "!=" true }}
+{{- $label := "" }}{{ if not (in (slice "created" "rewrite" "content") .field) }}{{ $label = i18n (printf "ubah_%s" .field) | default .label }}{{ end }}
 <p>
-  {{- if eq .field "created" }}Review ditulis
-  {{- else if eq .field "rewrite" }}Review ditulis ulang{{ if .to }}. Bagian yang berubah: {{ range $i, $s := split .to ", " }}{{ if $i }}, {{ end }}
-    {{- $nama := replaceRE ` \((baru|dihapus)\)$` "" $s }}{{ $ket := strings.TrimPrefix $nama $s }}
-    {{- $b := index $bagian $nama | default (slice $nama (anchorize $nama)) }}
-    {{- if and (index $b 1) (ne $ket " (dihapus)") }}<a href="{{ $url }}#{{ index $b 1 }}">{{ index $b 0 }}</a>{{ else }}{{ index $b 0 }}{{ end }}{{ $ket }}{{ end }}
-    {{- else }}, isinya tetap sama{{ end }}
-  {{- else if eq .field "content" }}Isi halaman berubah
+  {{- if eq .field "created" }}{{ i18n "ditulis" }}
+  {{- else if eq .field "rewrite" }}{{ i18n "ditulis_ulang" }}{{ if .to }}. {{ i18n "bagian_berubah" }}: {{ range $i, $s := split .to ", " }}{{ if $i }}, {{ end }}
+    {{- $nama := replaceRE ` \((baru|dihapus)\)$` "" $s }}{{ $ket := trim (strings.TrimPrefix $nama $s) " ()" }}
+    {{- $b := index $bagian $nama }}{{ $teks := $nama }}{{ $ke := anchorize $nama }}{{ with $b }}{{ $teks = i18n (index . 0) }}{{ $ke = index . 1 }}{{ end }}
+    {{- if and $ke (ne $ket "dihapus") }}<a href="{{ $url }}#{{ $ke }}">{{ $teks }}</a>{{ else }}{{ $teks }}{{ end }}{{ with $ket }} ({{ i18n . }}){{ end }}{{ end }}
+    {{- else }}, {{ i18n "isi_sama" }}{{ end }}
+  {{- else if eq .field "content" }}{{ i18n "isi_berubah" }}
   {{- else if and .from (in (slice "stars" "forks") .field) }}
     {{- $a := int (replace .from "." "") }}{{ $z := int (replace .to "." "") }}
-    {{- .label }} {{ if ge $z $a }}naik{{ else }}turun{{ end }} {{ lang.FormatNumber 0 (math.Abs (sub $z $a)) }}, jadi {{ .to }}
-  {{- else if .from }}{{ .label }} {{ .from }} <span aria-hidden="true">→</span><span class="sr">menjadi</span> {{ .to }}
-  {{- else }}{{ .label }}{{ with .to }}: {{ . }}{{ end }}{{ end -}}
+    {{- i18n (cond (ge $z $a) "naik" "turun") (dict "apa" $label "beda" (lang.FormatNumber 0 (math.Abs (sub $z $a))) "jadi" (partial "angka.html" .to)) }}
+  {{- else }}
+    {{- $from := .from }}{{ $to := .to }}
+    {{- if in (slice "available" "archived") .field }}{{ $from = i18n (printf "nilai_%s" (anchorize .from)) | default .from }}{{ $to = i18n (printf "nilai_%s" (anchorize .to)) | default .to }}{{ end }}
+    {{- if $from }}{{ $label }} {{ $from }} <span aria-hidden="true">→</span><span class="sr">{{ i18n "menjadi" }}</span> {{ $to }}
+    {{- else }}{{ $label }}{{ with $to }}: {{ . }}{{ end }}{{ end }}{{ end -}}
 </p>
 {{- end }}
 {{- with where .changes "minor" true }}
   {{- $kata := slice }}{{ $push := false }}
-  {{- range . }}{{ if eq .field "pushed_at" }}{{ $push = true }}{{ else }}{{ $kata = $kata | append (printf "%s %s → %s" .label .from .to) }}{{ end }}{{ end }}
-  {{- if $push }}{{ $kata = $kata | append "ada push baru" }}{{ end }}
+  {{- range . }}{{ if eq .field "pushed_at" }}{{ $push = true }}
+    {{- else if in $angka .field }}{{ $kata = $kata | append (printf "%s %s → %s" (i18n (printf "ubah_%s" .field)) (partial "angka.html" .from) (partial "angka.html" .to)) }}
+    {{- else }}{{ $kata = $kata | append (printf "%s %s → %s" (i18n (printf "ubah_%s" .field) | default .label) .from .to) }}{{ end }}{{ end }}
+  {{- if $push }}{{ $kata = $kata | append (i18n "push_baru") }}{{ end }}
 <p class="harian">{{ range $i, $k := $kata }}{{ if $i }}, {{ printf "%s%s" (lower (substr $k 0 1)) (substr $k 1) }}{{ else }}{{ strings.FirstUpper $k }}{{ end }}{{ end }}</p>
 {{- end }}

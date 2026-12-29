@@ -51,6 +51,17 @@ Angka stars, rilis dan tanggal diambil dari GitHub, bukan dari AI.
 
 Link ke localhost, jaringan lokal atau alamat IP privat ditolak.
 
+### Dua bahasa
+
+Situsnya berbahasa Indonesia, dengan versi Inggris di `/en/` (tombol EN/ID di menu atas pindah ke halaman yang sama).
+
+- Setiap review baru ditulis dalam bahasa Indonesia, lalu diterjemahkan AI dan disimpan di `site/content-en/repo/` dengan nama file yang sama.
+  Ini memakai **satu panggilan AI tambahan** per review; isi variable `REVIEW_ENGLISH=false` untuk mematikannya.
+- Fakta, perintah dan link selalu disalin dari versi Indonesia, bukan dari hasil terjemahan.
+- Kalau terjemahan gagal, review Indonesianya tetap terbit, dan di `/en/` review itu tampil dengan tanda "in Indonesian". Kirim lagi dengan `/force` untuk mencoba ulang.
+- Mengedit file Indonesia dengan tangan tidak mengubah versi Inggrisnya, jadi edit dua-duanya.
+- Teks tampilan (menu, tombol, judul bagian) ada di `site/i18n/id.toml` dan `site/i18n/en.toml`. Komentar dan angka baca dipakai bersama oleh kedua bahasa.
+
 ### Screenshot dan video
 
 Generator mengambil gambar dan video dari README (atau og:image dan gambar di halaman web): badge, logo, ikon kecil,
@@ -132,6 +143,7 @@ Situs muncul di `https://<user>.github.io/<nama-repo>/`. Untuk domain sendiri, a
 | `OPENAI_BASE_URL` | Variable (atau Secret) | ya | base URL OpenAI-compatible, mis. `https://api.openai.com/v1` |
 | `OPENAI_MODEL` | Variable | ya | nama model |
 | `OPENAI_JSON_MODE` | Variable | tidak | `true` kalau server mendukung `json_object` |
+| `REVIEW_ENGLISH` | Variable | tidak | `false` untuk tidak menulis versi Inggris (hemat satu panggilan AI per review) |
 | `TELEGRAM_BOT_TOKEN` | Secret | untuk bot | token bot, untuk mengirim link hasil |
 | `SITE_URL` | Variable | tidak | alamat situs kalau pakai domain sendiri |
 

@@ -1,10 +1,10 @@
 {{ define "main" }}
-{{ $repos := where site.RegularPages "Section" "repo" }}
+{{ $repos := partial "semua.html" . }}
 {{ $endpoint := site.Params.views.endpoint | default "" }}
 {{ $cats := site.Taxonomies.categories }}
 <div class="kepala">
-  <h1>Ulik repo open&#8209;source, langsung ke intinya.</h1>
-  <p>Review singkat berbahasa Indonesia: cocok buat siapa, cara install, plus minus, dan alternatifnya.</p>
+  <h1>{{ i18n "beranda_judul" }}</h1>
+  <p>{{ i18n "beranda_isi" }}</p>
 </div>
 
 <div id="katalog">
@@ -12,27 +12,27 @@
   {{/* Tanpa JavaScript, urutan bawaan (terbaru diulas) tetap tampil dan bar ini tersembunyi. */}}
   <div class="sortbar" id="sortbar" hidden>
     <label class="search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="search" id="q" placeholder="Cari review" aria-label="Cari review" autocomplete="off">
+      <input type="search" id="q" placeholder="{{ i18n "cari" }}" aria-label="{{ i18n "cari" }}" autocomplete="off">
     </label>
     <div class="saring">
       {{ with $cats }}
-      <div class="cats" id="cat" role="group" aria-label="Kategori">
-        <button type="button" value="" aria-pressed="true">Semua</button>
+      <div class="cats" id="cat" role="group" aria-label="{{ i18n "kategori" }}">
+        <button type="button" value="" aria-pressed="true">{{ i18n "semua" }}</button>
         {{ range .ByCount }}<button type="button" value="{{ path.Base .Page.RelPermalink }}" aria-pressed="false">{{ .Page.Title }}</button>{{ end }}
       </div>
       {{ end }}
-      <select id="sort" aria-label="Urutkan">
-        <option value="baru">Terbaru</option>
-        <option value="stars">Stars</option>
-        {{ if $endpoint }}<option value="dibaca">Paling banyak dibaca</option>{{ end }}
-        <option value="update">Diupdate</option>
+      <select id="sort" aria-label="{{ i18n "urutkan" }}">
+        <option value="baru">{{ i18n "urut_baru" }}</option>
+        <option value="stars">{{ i18n "urut_stars" }}</option>
+        {{ if $endpoint }}<option value="dibaca">{{ i18n "urut_dibaca" }}</option>{{ end }}
+        <option value="update">{{ i18n "urut_update" }}</option>
       </select>
     </div>
   </div>
   {{ end }}
-  {{ if not $repos }}<p>Belum ada review. Tambahkan dengan <code>repo-review gen &lt;link-repo&gt;</code>.</p>{{ end }}
-  <p class="empty" id="kosong" role="status" hidden>Tidak ada review yang cocok.</p>
-  <div class="daftar" id="katalog-grid">{{ range $repos.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+  {{ if not $repos }}<p>{{ i18n "belum_ada" }}</p>{{ end }}
+  <p class="empty" id="kosong" role="status" hidden>{{ i18n "kosong" }}</p>
+  <div class="daftar" id="katalog-grid">{{ range $repos }}{{ partial "card.html" . }}{{ end }}</div>
 </div>
 {{ if $repos }}
 <script>
@@ -99,7 +99,7 @@
     views = (d && d.views) || {};
     cards.forEach(function (c) {
       var n = views[c.getAttribute("data-slug")] || 0, el = c.querySelector(".views");
-      if (el && n > 0) { el.textContent = " · " + n.toLocaleString("id-ID") + "x dibaca"; el.hidden = false; }
+      if (el && n > 0) { el.textContent = " · " + n.toLocaleString({{ site.Language.Locale }}) + {{ i18n "kali_dibaca" }}; el.hidden = false; }
     });
     if (sort.value === "dibaca") apply();
   }).catch(function () {

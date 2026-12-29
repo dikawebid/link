@@ -2,6 +2,8 @@
 {{ $f := partial "live.html" . }}
 {{ $b := partial "bagian.html" . }}{{ $isi := $b.isi }}
 {{ $web := eq $f.source "web" }}
+{{/* Jangkar judul "## " berbeda per bahasa. */}}
+{{ $k := dict }}{{ range slice "cocok" "fitur" "spek" "harga" "install" "plusminus" "keamanan" "alternatif" "kesimpulan" "faq" }}{{ $k = merge $k (dict . (i18n (printf "bagian_%s" .))) }}{{ end }}
 {{ $imgs := slice }}{{ $vids := slice }}
 {{ range .Params.media }}{{ if eq .kind "image" }}{{ $imgs = $imgs | append (dict "src" .url "alt" .alt) }}{{ else }}{{ $vids = $vids | append . }}{{ end }}{{ end }}
 
@@ -11,20 +13,20 @@
     {{- range first 1 (.GetTerms "categories") }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ $sep = " · " }}{{ end }}
     {{- if $f.counts }}{{ $sep }}{{ lang.FormatNumber 0 ($f.stars | default 0) }} stars{{ $sep = " · " }}{{ else if $web }}{{ $sep }}{{ $f.name }}{{ $sep = " · " }}{{ end }}
     {{- with $f.license }}{{ $sep }}{{ . }}{{ $sep = " · " }}{{ end }}
-    {{- with .Params.difficulty }}{{ $sep }}instalasi {{ lower . }}{{ end -}}
+    {{- with .Params.difficulty }}{{ $sep }}{{ i18n "instalasi" (lower .) }}{{ end -}}
   </p>
   <h1>{{ .Title }}</h1>
   {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
-  {{ if $f.gh_archived }}<p>Repo ini sudah diarsipkan pemiliknya, jadi tidak diperbarui lagi.</p>{{ end }}
-  {{ if not $f.available }}<p>Sumbernya tidak ditemukan saat terakhir dicek. Mungkin dihapus, dipindah, atau dibuat privat.</p>{{ end }}
+  {{ if $f.gh_archived }}<p>{{ i18n "diarsipkan" }}</p>{{ end }}
+  {{ if not $f.available }}<p>{{ i18n "hilang" }}</p>{{ end }}
   <div class="aksi">
-    {{ with $f.url }}<a class="btn" href="{{ . }}" rel="noopener" target="_blank">{{ if $web }}Buka situsnya{{ else }}Buka di {{ $f.label }}{{ end }}</a>{{ end }}
+    {{ with $f.url }}<a class="btn" href="{{ . }}" rel="noopener" target="_blank">{{ if $web }}{{ i18n "buka_situs" }}{{ else }}{{ i18n "buka_di" $f.label }}{{ end }}</a>{{ end }}
     {{ with $f.homepage }}<a class="teks" href="{{ . }}" rel="noopener" target="_blank">Website</a>{{ end }}
-    <button class="teks" id="bagikan" type="button" aria-expanded="false" aria-controls="menu-bagikan" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V4M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.5"/></svg>Bagikan</button>
+    <button class="teks" id="bagikan" type="button" aria-expanded="false" aria-controls="menu-bagikan" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V4M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.5"/></svg>{{ i18n "bagikan" }}</button>
   </div>
-  {{ $teks := printf "%s di %s:" .Title site.Title }}
-  <div class="menu-bagikan" id="menu-bagikan" role="group" aria-label="Bagikan review ini" hidden>
-    <button class="teks" id="salin-tautan" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.3-3.3a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M14 10a4 4 0 0 0-5.7 0L5 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg><span aria-live="polite">Salin tautan</span></button>
+  {{ $judul := i18n "di_situs" (dict "judul" .Title "situs" site.Title) }}{{ $teks := printf "%s:" $judul }}
+  <div class="menu-bagikan" id="menu-bagikan" role="group" aria-label="{{ i18n "bagikan_ini" }}" hidden>
+    <button class="teks" id="salin-tautan" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.3-3.3a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M14 10a4 4 0 0 0-5.7 0L5 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg><span aria-live="polite">{{ i18n "salin_tautan" }}</span></button>
     <a class="teks" data-ke="https://wa.me/?text={teks}%20{url}" href="#" rel="noopener" target="_blank">WhatsApp</a>
     <a class="teks" data-ke="https://www.threads.net/intent/post?text={teks}%20{url}" href="#" rel="noopener" target="_blank">Threads</a>
     <a class="teks" data-ke="https://t.me/share/url?url={url}&amp;text={judul}" href="#" rel="noopener" target="_blank">Telegram</a>
@@ -34,7 +36,7 @@
 (function () {
   var btn = document.getElementById("bagikan"), menu = document.getElementById("menu-bagikan"), salin = document.getElementById("salin-tautan");
   if (!btn || !menu || !salin) return;
-  var url = location.origin + location.pathname, judul = {{ printf "%s di %s" .Title site.Title }}, teks = {{ $teks }};
+  var url = location.origin + location.pathname, judul = {{ $judul }}, teks = {{ $teks }};
   [].forEach.call(menu.querySelectorAll("a[data-ke]"), function (a) {
     a.href = a.getAttribute("data-ke").replace("{teks}", encodeURIComponent(teks)).replace("{judul}", encodeURIComponent(judul)).replace("{url}", encodeURIComponent(url));
   });
@@ -50,8 +52,8 @@
   });
   var label = salin.querySelector("span"), t;
   salin.addEventListener("click", function () { salinTeks(url, function (ok) {
-    label.textContent = ok ? "Tautan disalin" : "Gagal menyalin";
-    clearTimeout(t); t = setTimeout(function () { label.textContent = "Salin tautan"; }, 3000);
+    label.textContent = ok ? {{ i18n "tautan_disalin" }} : {{ i18n "gagal_salin" }};
+    clearTimeout(t); t = setTimeout(function () { label.textContent = {{ i18n "salin_tautan" }}; }, 3000);
   }); });
 })();
 // Menyalin teks, dengan cara lama sebagai cadangan (halaman http atau browser lama).
@@ -72,8 +74,8 @@ function salinTeks(s, done) {
 <div class="media" id="gambar">
   {{ with $imgs }}{{ $one := index . 0 }}{{ $n := len . }}
   <figure>
-    <a class="zoom" href="{{ $one.src }}" target="_blank" rel="noopener" aria-label="{{ if gt $n 1 }}Lihat {{ $n }} gambar{{ else }}Perbesar gambar{{ end }}"><img src="{{ $one.src }}" alt="{{ $one.alt }}" decoding="async"></a>
-    <figcaption>{{ with $one.alt }}{{ . }}{{ if not (findRE `[.!?]$` .) }}.{{ end }} {{ end }}<a class="zoom" href="{{ $one.src }}" target="_blank" rel="noopener">{{ if gt $n 1 }}Lihat {{ $n }} gambar{{ else }}Perbesar{{ end }}</a></figcaption>
+    <a class="zoom" href="{{ $one.src }}" target="_blank" rel="noopener" aria-label="{{ if gt $n 1 }}{{ i18n "lihat_gambar" $n }}{{ else }}{{ i18n "perbesar_gambar" }}{{ end }}"><img src="{{ $one.src }}" alt="{{ $one.alt }}" decoding="async"></a>
+    <figcaption>{{ with $one.alt }}{{ . }}{{ if not (findRE `[.!?]$` .) }}.{{ end }} {{ end }}<a class="zoom" href="{{ $one.src }}" target="_blank" rel="noopener">{{ if gt $n 1 }}{{ i18n "lihat_gambar" $n }}{{ else }}{{ i18n "perbesar" }}{{ end }}</a></figcaption>
   </figure>
   {{ end }}
   {{ range $vids }}
@@ -86,11 +88,11 @@ function salinTeks(s, done) {
 </div>
 {{ end }}
 {{ with $imgs }}
-<dialog class="lightbox" id="lightbox" aria-label="Gambar diperbesar">
-  <button class="lb-btn lb-close" type="button" id="lb-close" aria-label="Tutup" autofocus><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <button class="lb-btn lb-prev" type="button" id="lb-prev" aria-label="Gambar sebelumnya"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+<dialog class="lightbox" id="lightbox" aria-label="{{ i18n "gambar_besar" }}">
+  <button class="lb-btn lb-close" type="button" id="lb-close" aria-label="{{ i18n "tutup" }}" autofocus><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="lb-btn lb-prev" type="button" id="lb-prev" aria-label="{{ i18n "gambar_prev" }}"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
   <img id="lb-img" alt="">
-  <button class="lb-btn lb-next" type="button" id="lb-next" aria-label="Gambar berikutnya"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button class="lb-btn lb-next" type="button" id="lb-next" aria-label="{{ i18n "gambar_next" }}"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   <p class="lb-cap" aria-live="polite"><span id="lb-cap"></span> <span class="lb-count" id="lb-count"></span></p>
 </dialog>
 <script>
@@ -104,7 +106,7 @@ function salinTeks(s, done) {
   function show(n) {
     cur = (n + items.length) % items.length;
     img.src = items[cur].src; img.alt = cap.textContent = items[cur].alt || "";
-    count.textContent = items.length > 1 ? (cur + 1) + " dari " + items.length : "";
+    count.textContent = items.length > 1 ? (cur + 1) + " " + {{ i18n "dari" }} + " " + items.length : "";
     prev.hidden = next.hidden = items.length < 2;
   }
   function openAt(n) {
@@ -154,14 +156,14 @@ function salinTeks(s, done) {
 {{ end }}
 
 {{/* Isi artikel dipecah per judul lalu disusun ulang: yang dipakai memutuskan di atas, sisanya di "Detail". */}}
-{{ $dipakai := slice "pembuka" "cocok-buat-siapa" "fitur-yang-paling-kepakai" "spek-dan-kompatibilitas" "gratis-atau-bayar" "cara-install" "plus-dan-minusnya" "catatan-keamanan" "alternatif-lain" "kesimpulan" "yang-sering-ditanyakan" }}
+{{ $dipakai := slice "pembuka" }}{{ range $k }}{{ $dipakai = $dipakai | append . }}{{ end }}
 {{ $v := .Params.verdict | default dict }}
 {{ if or $v.suitable_if $v.skip_if }}
 <div class="pasang" id="putusan">
-  {{ with $v.suitable_if }}<section><h2>Cocok kalau</h2><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></section>{{ end }}
-  {{ with $v.skip_if }}<section><h2>Lewati kalau</h2><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></section>{{ end }}
+  {{ with $v.suitable_if }}<section><h2>{{ i18n "cocok_kalau" }}</h2><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></section>{{ end }}
+  {{ with $v.skip_if }}<section><h2>{{ i18n "lewati_kalau" }}</h2><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></section>{{ end }}
 </div>
-{{ else }}{{ with index $isi "cocok-buat-siapa" }}<section id="cocok-buat-siapa"><h2>Cocok buat siapa</h2>{{ . | safeHTML }}</section>{{ end }}{{ end }}
+{{ else }}{{ with index $isi $k.cocok }}<section id="{{ $k.cocok }}"><h2>{{ i18n "cocok_buat" }}</h2>{{ . | safeHTML }}</section>{{ end }}{{ end }}
 
 {{/* Pembuka yang panjang dan cuma satu paragraf polos: dua kalimat pertama di sini, sisanya di "Detail". */}}
 {{ $buka := $isi.pembuka }}{{ $lengkap := "" }}
@@ -173,23 +175,23 @@ function salinTeks(s, done) {
     {{ $buka = printf "%s</p>" $dua }}
   {{ end }}
 {{ end }}
-{{ $harga := index $isi "gratis-atau-bayar" }}
+{{ $harga := index $isi $k.harga }}
 {{ if or $buka $harga }}
-<section id="sekilas"><h2>Sekilas</h2>{{ $buka | safeHTML }}{{ with $harga }}<div id="gratis-atau-bayar">{{ . | safeHTML }}</div>{{ end }}</section>
+<section id="sekilas"><h2>{{ i18n "sekilas" }}</h2>{{ $buka | safeHTML }}{{ with $harga }}<div id="{{ $k.harga }}">{{ . | safeHTML }}</div>{{ end }}</section>
 {{ end }}
 
-{{ with index $isi "fitur-yang-paling-kepakai" }}
-<section id="fitur-yang-paling-kepakai"><h2>Fitur utama</h2>
+{{ with index $isi $k.fitur }}
+<section id="{{ $k.fitur }}"><h2>{{ i18n "fitur_utama" }}</h2>
   {{ $li := findRE `(?s)<li>.*?</li>` . }}
   {{ if and (gt (len $li) 6) (eq (len (findRE `<li` .)) (len $li)) (eq (len (findRE `<[uo]l` .)) 1) }}
   <ul class="fitur">{{ range first 5 $li }}{{ partial "titik.html" . }}{{ end }}</ul>
-  <details><summary>{{ sub (len $li) 5 }} fitur lainnya</summary><ul class="fitur">{{ range after 5 $li }}{{ partial "titik.html" . }}{{ end }}</ul></details>
+  <details><summary>{{ i18n "fitur_lain" (sub (len $li) 5) }}</summary><ul class="fitur">{{ range after 5 $li }}{{ partial "titik.html" . }}{{ end }}</ul></details>
   {{ else }}<div class="fitur">{{ partial "titik.html" . }}</div>{{ end }}
 </section>
 {{ end }}
 
-{{ with index $isi "cara-install" }}
-<section id="cara-install"><h2>Cara install</h2>
+{{ with index $isi $k.install }}
+<section id="{{ $k.install }}"><h2>{{ i18n "cara_install" }}</h2>
   {{ $li := findRESubmatch `(?s)<li>\s*(<p>)?<strong>(.*?)</strong>(.*?)</li>` . }}
   {{ if and $li (eq (len (findRE `<li` .)) (len $li)) (eq (len (findRE `<[uo]l` .)) 1) }}
   <div class="lipat">{{ range $i, $m := $li }}
@@ -201,44 +203,44 @@ function salinTeks(s, done) {
 </section>
 {{ end }}
 
-{{ with index $isi "plus-dan-minusnya" }}
-<div class="pasang" id="plus-dan-minusnya">
+{{ with index $isi $k.plusminus }}
+<div class="pasang" id="{{ $k.plusminus }}">
   {{ $h := split . "<h3" }}
   {{ if gt (len $h) 1 }}{{ range after 1 $h }}<section>{{ printf "<h2%s" (replace . "</h3>" "</h2>") | safeHTML }}</section>{{ end }}
-  {{ else }}<section><h2>Plus dan minus</h2>{{ . | safeHTML }}</section>{{ end }}
+  {{ else }}<section><h2>{{ i18n "plus_minus" }}</h2>{{ . | safeHTML }}</section>{{ end }}
 </div>
 {{ end }}
 
-{{ with index $isi "kesimpulan" }}<section class="tegas" id="kesimpulan"><h2>Kesimpulan</h2>{{ . | safeHTML }}</section>{{ end }}
+{{ with index $isi $k.kesimpulan }}<section class="tegas" id="{{ $k.kesimpulan }}"><h2>{{ i18n "kesimpulan" }}</h2>{{ . | safeHTML }}</section>{{ end }}
 
-<section id="detail"><h2>Detail</h2>
+<section id="detail"><h2>{{ i18n "detail" }}</h2>
   <div class="lipat">
-    {{ with $lengkap }}<details id="penjelasan"><summary>Penjelasan lebih lengkap</summary><div>{{ . | safeHTML }}</div></details>{{ end }}
-    {{ $spek := index $isi "spek-dan-kompatibilitas" | default "" }}
+    {{ with $lengkap }}<details id="penjelasan"><summary>{{ i18n "lengkap" }}</summary><div>{{ . | safeHTML }}</div></details>{{ end }}
+    {{ $spek := index $isi $k.spek | default "" }}
     {{/* Rilis dari tulisan AI bisa basi. Kalau data harian punya rilis, baris itu yang dipakai. */}}
-    {{ if and $f.counts $f.release }}{{ $spek = replaceRE `(?s)<tr>\s*<td>Rilis( terbaru)?</td>.*?</tr>` "" $spek }}{{ end }}
-    <details id="spek-dan-kompatibilitas"><summary>Spek dan fakta</summary><div>
+    {{ if and $f.counts $f.release }}{{ $spek = replaceRE `(?s)<tr>\s*<td>(Rilis( terbaru)?|(Latest )?[Rr]elease)</td>.*?</tr>` "" $spek }}{{ end }}
+    <details id="{{ $k.spek }}"><summary>{{ i18n "spek" }}</summary><div>
       {{ $spek | safeHTML }}
       <table><tbody>
-        {{ if and $f.language (not (findRE `>Bahasa` $spek)) }}<tr><td>Bahasa kode</td><td>{{ $f.language }}</td></tr>{{ end }}
+        {{ if and $f.language (not (findRE `<td>(Bahasa|Languages?|Programming language|Code language)` $spek)) }}<tr><td>{{ i18n "bahasa_kode" }}</td><td>{{ $f.language }}</td></tr>{{ end }}
         {{ if $f.counts }}
-        <tr><td>Rilis</td><td>{{ with $f.release }}{{ . }}{{ else }}Belum ada rilis resmi{{ end }}</td></tr>
-        {{ with $f.pushed }}<tr><td>Update terakhir</td><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+        <tr><td>{{ i18n "rilis" }}</td><td>{{ with $f.release }}{{ . }}{{ else }}{{ i18n "tanpa_rilis" }}{{ end }}</td></tr>
+        {{ with $f.pushed }}<tr><td>{{ i18n "update_terakhir" }}</td><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
         {{ end }}
-        {{ with $f.content_changed }}<tr><td>Isi halaman berubah</td><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
-        {{ range .Params.facts }}{{ if not (findRE `(?i)bintang|stars|fork|struktur|kontribusi|rilis` .label) }}<tr><td>{{ .label }}</td><td>{{ .value }}</td></tr>{{ end }}{{ end }}
-        {{ if $f.name }}<tr><td>Sumber</td><td>{{ with $f.url }}<a href="{{ . }}" rel="noopener" target="_blank">{{ $f.name }}</a>{{ else }}{{ $f.name }}{{ end }}{{ with .Params.repo.readme_url }}{{ if not $web }}, <a href="{{ . }}" rel="noopener" target="_blank">README</a>{{ end }}{{ end }}</td></tr>{{ end }}
-        {{ with $f.updated }}<tr><td>Terakhir dicek</td><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
-        <tr><td>Penulis</td><td>AI{{ with .Params.model }} ({{ . }}){{ end }}, {{ .Date | time.Format ":date_long" }}</td></tr>
+        {{ with $f.content_changed }}<tr><td>{{ i18n "isi_berubah" }}</td><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+        {{ range .Params.facts }}{{ if not (findRE `(?i)bintang|stars|fork|struktur|structure|kontribusi|contribut|rilis|release` .label) }}<tr><td>{{ .label }}</td><td>{{ .value }}</td></tr>{{ end }}{{ end }}
+        {{ if $f.name }}<tr><td>{{ i18n "sumber" }}</td><td>{{ with $f.url }}<a href="{{ . }}" rel="noopener" target="_blank">{{ $f.name }}</a>{{ else }}{{ $f.name }}{{ end }}{{ with .Params.repo.readme_url }}{{ if not $web }}, <a href="{{ . }}" rel="noopener" target="_blank">README</a>{{ end }}{{ end }}</td></tr>{{ end }}
+        {{ with $f.updated }}<tr><td>{{ i18n "terakhir_dicek" }}</td><td>{{ time.Format ":date_medium" . }}</td></tr>{{ end }}
+        <tr><td>{{ i18n "penulis" }}</td><td>AI{{ with .Params.model }} ({{ . }}){{ end }}, {{ .Date | time.Format ":date_long" }}</td></tr>
       </tbody></table>
-      {{ if and (not $f.counts) (not $web) }}<p class="kecil">Stars, forks dan tanggal belum terbaca dari {{ $f.label }}. Cek harian akan mengisinya.</p>{{ end }}
+      {{ if and (not $f.counts) (not $web) }}<p class="kecil">{{ i18n "fakta_belum" $f.label }}</p>{{ end }}
     </div></details>
-    {{ with index $isi "catatan-keamanan" }}<details id="catatan-keamanan"><summary>Catatan keamanan</summary><div>{{ . | safeHTML }}</div></details>{{ end }}
-    {{ with index $isi "alternatif-lain" }}<details id="alternatif-lain"><summary>Alternatif lain</summary><div class="fitur">{{ partial "titik.html" . }}</div></details>{{ end }}
-    {{ with index $isi "yang-sering-ditanyakan" }}<details id="yang-sering-ditanyakan"><summary>Yang sering ditanyakan</summary><div>{{ . | safeHTML }}</div></details>{{ end }}
+    {{ with index $isi $k.keamanan }}<details id="{{ $k.keamanan }}"><summary>{{ i18n "keamanan" }}</summary><div>{{ . | safeHTML }}</div></details>{{ end }}
+    {{ with index $isi $k.alternatif }}<details id="{{ $k.alternatif }}"><summary>{{ i18n "alternatif" }}</summary><div class="fitur">{{ partial "titik.html" . }}</div></details>{{ end }}
+    {{ with index $isi $k.faq }}<details class="tanya" id="{{ $k.faq }}"><summary>{{ i18n "faq" }}</summary><div>{{ . | safeHTML }}</div></details>{{ end }}
     {{/* Bagian yang ditambah sendiri di file markdown. */}}
     {{ range $b.urut }}{{ if not (in $dipakai .) }}<details id="{{ . }}"><summary>{{ index $b.judul . }}</summary><div>{{ index $isi . | safeHTML }}</div></details>{{ end }}{{ end }}
-    <details id="riwayat"><summary>Riwayat perubahan</summary><div>
+    <details id="riwayat"><summary>{{ i18n "riwayat" }}</summary><div>
       {{ $hist := partial "history.html" . }}
       {{ $penting := slice }}{{ $awal := dict }}
       {{ range $hist }}{{ $h := . }}
@@ -247,11 +249,11 @@ function salinTeks(s, done) {
       {{ end }}
       <table><tbody>
       {{ range $i, $h := $penting }}
-      {{ if eq $i 10 }}</tbody></table><details><summary>Lihat riwayat lebih lama</summary><table><tbody>{{ end }}
+      {{ if eq $i 10 }}</tbody></table><details><summary>{{ i18n "riwayat_lama" }}</summary><table><tbody>{{ end }}
       <tr><td><time datetime="{{ $h.date }}">{{ time.Format ":date_medium" $h.date }}</time></td><td>{{ partial "changes.html" (dict "changes" $h.changes "url" "") }}</td></tr>
       {{ end }}
       </tbody></table>{{ if gt (len $penting) 10 }}</details>{{ end }}
-      <p class="kecil">{{ if and $awal $f.counts }}Angka harian: stars {{ $awal.from }} → {{ lang.FormatNumber 0 $f.stars }} sejak {{ time.Format ":date_medium" $awal.date }}. {{ end }}<a href="{{ "perubahan/" | relURL }}">Lihat semua perubahan</a></p>
+      <p class="kecil">{{ if and $awal $f.counts }}{{ i18n "angka_stars" (dict "dari" (partial "angka.html" $awal.from) "jadi" (lang.FormatNumber 0 $f.stars) "sejak" (time.Format ":date_medium" $awal.date)) }} {{ end }}<a href="{{ i18n "url_perubahan" | relLangURL }}">{{ i18n "lihat_perubahan" }}</a></p>
     </div></details>
   </div>
 </section>
@@ -269,15 +271,17 @@ function salinTeks(s, done) {
     var t;
     b.hidden = false;
     b.addEventListener("click", function () { salinTeks(b.parentNode.querySelector("code").textContent.replace(/\n$/, ""), function (ok) {
-      b.textContent = ok ? "Disalin" : "Gagal";
-      clearTimeout(t); t = setTimeout(function () { b.textContent = "Salin"; }, 2000);
+      b.textContent = ok ? {{ i18n "disalin" }} : {{ i18n "gagal" }};
+      clearTimeout(t); t = setTimeout(function () { b.textContent = {{ i18n "salin" }}; }, 2000);
     }); });
   });
 })();
 </script>
 
+{{/* Satu review satu percakapan: versi Inggris memakai diskusi milik halaman Indonesianya. */}}
+{{ $asli := "" }}{{ if ne site.Language.Lang "id" }}{{ range where .Translations "Language.Lang" "id" }}{{ $asli = strings.TrimPrefix "/" .RelPermalink }}{{ end }}{{ end }}
 {{ with site.Params.giscus }}{{ if and .repo .repoId .categoryId }}
-<section id="komentar"><h2>Komentar</h2>
+<section id="komentar"><h2>{{ i18n "komentar" }}</h2>
     <div id="giscus-box"></div>
     <script>
     (function () {
@@ -285,11 +289,11 @@ function salinTeks(s, done) {
         (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       var s = document.createElement("script"), a = {
         repo: {{ .repo }}, "repo-id": {{ .repoId }}, category: {{ .category | default "Announcements" }},
-        "category-id": {{ .categoryId }}, mapping: "pathname", strict: "1", "reactions-enabled": "1",
-        "emit-metadata": "0", "input-position": "top", theme: t, lang: {{ .lang | default "id" }}, loading: "lazy"
+        "category-id": {{ .categoryId }}, mapping: {{ cond (ne $asli "") "specific" "pathname" }}, term: {{ $asli }}, strict: "1", "reactions-enabled": "1",
+        "emit-metadata": "0", "input-position": "top", theme: t, lang: {{ site.Language.Lang }}, loading: "lazy"
       };
       s.src = "https://giscus.app/client.js"; s.async = true; s.crossOrigin = "anonymous";
-      for (var k in a) s.setAttribute("data-" + k, a[k]);
+      for (var k in a) if (a[k]) s.setAttribute("data-" + k, a[k]);
       document.getElementById("giscus-box").appendChild(s);
       // Kalau tema diganti sebelum kotak komentar selesai dimuat, samakan begitu giscus pertama kali mengirim pesan.
       var sent = t;
@@ -302,7 +306,7 @@ function salinTeks(s, done) {
       });
     })();
     </script>
-    <noscript>Aktifkan JavaScript untuk melihat komentar.</noscript>
+    <noscript>{{ i18n "komentar_js" }}</noscript>
 </section>
 {{ end }}{{ end }}
 {{ with site.Params.views.endpoint }}

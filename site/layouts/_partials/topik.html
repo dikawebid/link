@@ -1,14 +1,14 @@
 {{- /* Kategori dan tag dalam satu halaman. Dipakai /topik/, dan juga /categories/ serta /tags/ supaya link lama tetap jalan. */ -}}
-<h1>Topik</h1>
+<h1>{{ i18n "topik" }}</h1>
 <div class="topik">
   {{ range site.Taxonomies.categories.ByCount }}
   {{ $tags := slice }}{{ range .Pages }}{{ range .GetTerms "tags" }}{{ $tags = $tags | append . }}{{ end }}{{ end }}
   <section>
     <h2><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a></h2>
-    <p>{{ .Count }} review: {{ range $i, $p := first 5 .Pages.ByDate.Reverse }}{{ if $i }}, {{ end }}<a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>{{ end }}{{ if gt .Count 5 }}, <a href="{{ .Page.RelPermalink }}">dan lainnya</a>{{ end }}</p>
+    <p>{{ .Count }} review: {{ range $i, $p := first 5 .Pages.ByDate.Reverse }}{{ if $i }}, {{ end }}<a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>{{ end }}{{ if gt .Count 5 }}, <a href="{{ .Page.RelPermalink }}">{{ i18n "dan_lainnya" }}</a>{{ end }}</p>
     {{ with uniq $tags }}<p class="tag">{{ range sort . "Title" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</p>{{ end }}
   </section>
   {{ else }}
-  <p>Belum ada review.</p>
+  <p>{{ i18n "belum_ada" }}</p>
   {{ end }}
 </div>

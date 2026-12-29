@@ -36,6 +36,7 @@ p,li,td,h1,h2,h3,figcaption{overflow-wrap:break-word}
 .top nav a{display:flex;align-items:center;height:44px;font-size:15px;font-weight:500;color:var(--muted);text-decoration:none}
 .top nav a:hover,.top nav a[aria-current]{color:var(--ink)}
 .top nav a[aria-current]{font-weight:600}
+.top nav .bahasa{min-width:24px;justify-content:center;font-weight:600}
 .tema{display:grid;place-items:center;width:44px;height:44px;margin-right:-13px;padding:0;border:0;background:none;color:var(--muted)}
 .tema:hover{color:var(--ink)}
 .i-sun{display:none}
@@ -101,7 +102,7 @@ main section,[id]{scroll-margin-top:24px}
 .pasang{gap:40px}
 .tegas{color:var(--ink)}
 main ul,main ol{display:flex;flex-direction:column;gap:10px;padding:0 0 0 20px}
-#gratis-atau-bayar,main section>div:not(.lipat,.fitur,#giscus-box){display:flex;flex-direction:column;gap:18px}
+main section>div:not(.lipat,.fitur,#giscus-box){display:flex;flex-direction:column;gap:18px}
 .fitur ul,ul.fitur{gap:14px;padding:0;list-style:none}
 .aksi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:6px}
 .btn{display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:12px;background:var(--blue);color:var(--on);font-size:16px;font-weight:600;line-height:20px;text-decoration:none;white-space:nowrap}
@@ -127,8 +128,8 @@ details[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
 summary:hover{color:var(--blue)}
 details>div{display:flex;flex-direction:column;gap:14px;padding:2px 0 24px}
 details>ul{padding-block:2px 24px!important}
-#yang-sering-ditanyakan p+h3{margin-top:4px}
-#yang-sering-ditanyakan h3{margin-bottom:-10px}
+.tanya p+h3{margin-top:4px}
+.tanya h3{margin-bottom:-10px}
 blockquote{margin:0;color:var(--muted);font-size:15px;line-height:24px}
 table{width:100%;border-collapse:collapse;font-size:16px;line-height:26px}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -191,5 +192,6 @@ code{font:.9em/1.5 var(--mono)}
   .lb-next{grid-area:4/2;align-self:start}
   .lb-cap{grid-area:3/1/4/3;padding:16px 20px}
 }
+@media (max-width:365px){.top nav{gap:10px}.top nav a{font-size:14px}.brand{font-size:21px;gap:7px}.top{gap:8px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition:none!important}}
 .meta:empty{display:none}

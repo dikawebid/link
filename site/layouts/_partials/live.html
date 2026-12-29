@@ -3,7 +3,7 @@
 {{- $r := .Params.repo | default dict -}}
 {{- $live := index hugo.Data.repos .File.ContentBaseName -}}
 {{- $src := $r.source | default "github" -}}
-{{- $labels := dict "github" "GitHub" "gitlab" "GitLab" "gitea" ($r.host | default "Gitea") "web" "Situs web" -}}
+{{- $labels := dict "github" "GitHub" "gitlab" "GitLab" "gitea" ($r.host | default "Gitea") "web" (i18n "situs_web") -}}
 {{- if eq $r.host "codeberg.org" }}{{ $labels = merge $labels (dict "gitea" "Codeberg") }}{{ end -}}
 {{- $f := dict
   "source" $src

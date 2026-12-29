@@ -1,12 +1,13 @@
 {{ $f := partial "live.html" . }}
 {{- $words := slice .Title .Description $f.name $f.language }}{{ range .Params.categories }}{{ $words = $words | append . }}{{ end }}{{ range .Params.tags }}{{ $words = $words | append . }}{{ end }}{{ with .Params.repo }}{{ range .topics }}{{ $words = $words | append . }}{{ end }}{{ end }}
 {{- $cat := "" }}{{ range first 1 (.GetTerms "categories") }}{{ $cat = path.Base .RelPermalink }}{{ end }}
+{{- $asing := ne .Language.Lang site.Language.Lang }}{{ if $asing }}{{ $cat = "" }}{{ end }}
 {{- $meta := slice }}{{ range first 1 (.Params.categories | default slice) }}{{ $meta = $meta | append . }}{{ end }}
 {{- if ne $f.source "github" }}{{ $meta = $meta | append $f.label }}{{ end }}
 {{- if $f.counts }}{{ $meta = $meta | append (printf "%s stars" (lang.FormatNumber 0 ($f.stars | default 0))) }}{{ end }}
-{{- $meta = $meta | append (time.Format ":date_medium" .Date) -}}
-<a class="item" href="{{ .RelPermalink }}" data-slug="{{ .File.ContentBaseName }}" data-stars="{{ if $f.counts }}{{ $f.stars | default 0 }}{{ else }}-1{{ end }}" data-date="{{ .Date.Unix }}" data-pushed="{{ with $f.pushed }}{{ (time .).Unix }}{{ else }}0{{ end }}" data-cat="{{ $cat }}" data-search="{{ delimit $words " " | lower }}">
+{{- $meta = $meta | append (time.Format ":date_medium" .Date) }}{{ if $asing }}{{ $meta = $meta | append (i18n "hanya_id") }}{{ end -}}
+<a class="item"{{ if $asing }} lang="{{ .Language.Lang }}" hreflang="{{ .Language.Lang }}"{{ end }} href="{{ .RelPermalink }}" data-slug="{{ .File.ContentBaseName }}" data-stars="{{ if $f.counts }}{{ $f.stars | default 0 }}{{ else }}-1{{ end }}" data-date="{{ .Date.Unix }}" data-pushed="{{ with $f.pushed }}{{ (time .).Unix }}{{ else }}0{{ end }}" data-cat="{{ $cat }}" data-search="{{ delimit $words " " | lower }}">
   <b>{{ .Title }}</b>
   {{ with .Description }}<span>{{ . }}</span>{{ end }}
-  <small>{{ delimit $meta " · " }}<span class="views" hidden></span></small>
+  <small{{ if $asing }} lang="{{ site.Language.Lang }}"{{ end }}>{{ delimit $meta " · " }}<span class="views" hidden></span></small>
 </a>

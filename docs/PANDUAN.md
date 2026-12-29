@@ -49,6 +49,7 @@ Tab **Variables**:
 | `OPENAI_BASE_URL` | ya (kalau tidak di Secrets) | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1` |
 | `OPENAI_MODEL` | ya | `gpt-4o-mini` |
 | `OPENAI_JSON_MODE` | tidak | `true` kalau server AI-mu mendukung `response_format: json_object` (OpenAI, OpenRouter, vLLM). Kosongkan kalau ragu. |
+| `REVIEW_ENGLISH` | tidak | Bawaannya `true`: setiap review juga ditulis dalam bahasa Inggris di `/en/`, dengan satu panggilan AI tambahan. Isi `false` untuk mematikan. |
 | `SITE_URL` | tidak | `https://dika.web.id/link/` (cadangan untuk pesan Telegram kalau alamat dari deploy tidak terbaca) |
 
 Token GitHub untuk membaca data repo tidak perlu dibuat: workflow memakai token bawaan Actions.
@@ -204,7 +205,6 @@ help - Bantuan
      repoId = "R_..."         # data-repo-id
      category = "Announcements"
      categoryId = "DIC_..."   # data-category-id
-     lang = "id"
    ```
 
 5. Commit ke `main`. Deploy jalan sendiri, dan kolom komentar muncul di setiap review.

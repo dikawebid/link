@@ -107,6 +107,11 @@ func findReview(dir, target string) (path, fullName string, err error) {
 	return "", "", fmt.Errorf("review %q tidak ditemukan", target)
 }
 
+func fileExists(p string) bool {
+	_, err := os.Stat(p)
+	return err == nil
+}
+
 func slugOf(path string) string { return strings.TrimSuffix(filepath.Base(path), ".md") }
 
 // runAdmin: repo-review admin <arsip|pulihkan|daftar> [slug-atau-link]
@@ -147,6 +152,15 @@ func runAdmin(args []string) int {
 		if err != nil {
 			fmt.Printf("Gagal mengubah %s: %v\n", slugOf(p), err)
 			return 1
+		}
+		// Versi Inggrisnya, kalau ada, ikut disembunyikan atau dipulihkan.
+		if en := englishPath(p); fileExists(en) {
+			enChanged, err := setArchived(en, action == "arsip", time.Now().UTC())
+			if err != nil {
+				fmt.Printf("Gagal mengubah versi Inggris %s: %v\n", slugOf(p), err)
+				return 1
+			}
+			changed = changed || enChanged
 		}
 		switch {
 		case !changed && action == "arsip":

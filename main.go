@@ -27,6 +27,7 @@ type Config struct {
 	DataDir     string
 	SiteName    string
 	Lang        string
+	English     bool // tulis juga versi Inggris (satu panggilan AI tambahan per review)
 	AdminToken  string
 	LLMBaseURL  string
 	LLMKey      string
@@ -52,6 +53,7 @@ func loadConfig() Config {
 		DataDir:     env("DATA_DIR", "./data"),
 		SiteName:    env("SITE_NAME", "Ulik"),
 		Lang:        env("REVIEW_LANG", "id"),
+		English:     env("REVIEW_ENGLISH", "true") != "false",
 		AdminToken:  os.Getenv("ADMIN_TOKEN"),
 		LLMBaseURL:  env("OPENAI_BASE_URL", "https://api.openai.com/v1"),
 		LLMKey:      os.Getenv("OPENAI_API_KEY"),

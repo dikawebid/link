@@ -3,9 +3,9 @@
 {{ partial "topik.html" . }}
 {{ else }}
 <div class="kepala">
-  {{ if eq .Kind "term" }}<p class="meta"><a href="{{ "topik/" | relURL }}">Topik</a></p>{{ end }}
-  <h1>{{ if eq .Kind "term" }}{{ .Title }}{{ else }}Semua review{{ end }}</h1>
+  {{ if eq .Kind "term" }}<p class="meta"><a href="{{ i18n "url_topik" | relLangURL }}">{{ i18n "topik" }}</a></p>{{ end }}
+  <h1>{{ if eq .Kind "term" }}{{ .Title }}{{ else }}{{ i18n "semua_review" }}{{ end }}</h1>
 </div>
-<div class="daftar">{{ range .Pages.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+<div class="daftar">{{ range cond (eq .Kind "term") .Pages.ByDate.Reverse (partial "semua.html" .) }}{{ partial "card.html" . }}{{ end }}</div>
 {{ end }}
 {{ end }}

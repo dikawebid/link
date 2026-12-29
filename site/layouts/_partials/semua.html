@@ -1,0 +1,7 @@
+{{- /* Semua review untuk bahasa ini. Review yang belum punya terjemahan diwakili versi aslinya. */ -}}
+{{- $p := where site.RegularPages "Section" "repo" -}}
+{{- $ada := slice -}}{{- range $p }}{{ $ada = $ada | append .File.ContentBaseName }}{{ end -}}
+{{- range site.Home.Translations -}}{{- if eq .Language.Lang "id" -}}
+  {{- range where .Site.RegularPages "Section" "repo" }}{{ if not (in $ada .File.ContentBaseName) }}{{ $p = $p | append . }}{{ end }}{{ end -}}
+{{- end -}}{{- end -}}
+{{- return sort $p "Date" "desc" -}}

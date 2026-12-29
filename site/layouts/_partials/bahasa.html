@@ -1,0 +1,8 @@
+{{- /* Tautan ke halaman yang sama dalam bahasa lain. Kalau belum ada: topik ke Topik, sisanya ke beranda. */ -}}
+{{- $p := . -}}
+{{- range site.Home.Translations -}}
+  {{- $l := .Language.Lang -}}{{- $url := .RelPermalink -}}
+  {{- with where $p.Translations "Language.Lang" $l -}}{{- $url = (index . 0).RelPermalink -}}
+  {{- else -}}{{- if in (slice "taxonomy" "term") $p.Kind -}}{{- range where .Site.RegularPages "Layout" "topik" -}}{{- $url = .RelPermalink -}}{{- end -}}{{- end -}}{{- end -}}
+<a class="bahasa" href="{{ $url }}" lang="{{ $l }}" hreflang="{{ $l }}" title="{{ .Language.Label }}" aria-label="{{ .Language.Label }}">{{ upper $l }}</a>
+{{- end -}}

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -143,6 +144,14 @@ func runGen(args []string) int {
 			fmt.Fprintln(os.Stderr, "peringatan: data fakta tidak tersimpan:", err)
 		}
 		fmt.Println("ditulis:", filepath.ToSlash(p))
+		if cfg.English && !strings.EqualFold(cfg.Lang, "en") {
+			// Gagal menerjemahkan tidak membatalkan review Indonesianya.
+			if err := writeEnglish(llm, cfg.LLMTimeout, p, rv); err != nil {
+				fmt.Fprintf(os.Stderr, "peringatan: versi Inggris %s belum ada: %v\n", src.FullName, err)
+			} else {
+				fmt.Println("versi Inggris:", filepath.ToSlash(englishPath(p)))
+			}
+		}
 	}
 	if failed > 0 {
 		return 1

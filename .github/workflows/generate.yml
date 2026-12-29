@@ -58,6 +58,8 @@ jobs:
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || secrets.OPENAI_MODEL || 'gpt-4o-mini' }}
           OPENAI_JSON_MODE: ${{ vars.OPENAI_JSON_MODE || 'false' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # Versi Inggris tiap review memakai satu panggilan AI tambahan; isi false untuk mematikan.
+          REVIEW_ENGLISH: ${{ vars.REVIEW_ENGLISH || 'true' }}
           # Token bawaan Actions, cukup untuk membaca repo publik dengan batas lebih longgar.
           GITHUB_TOKEN: ${{ github.token }}
           REPO_URLS: ${{ inputs.repo_url }}
@@ -81,7 +83,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/content/repo
+          git add site/content/repo site/content-en/repo
           if [ -d site/data/repos ]; then
             git add site/data/repos
           fi
