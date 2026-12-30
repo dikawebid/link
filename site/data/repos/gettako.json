@@ -1,7 +1,8 @@
 {
   "source": "web",
   "title": "Tako: deploy to all your servers from one console",
-  "content_hash": "a2a673149d1eb1aa",
+  "content_hash": "b5c060ff2c554e78",
+  "content_changed_at": "2026-12-30",
   "full_name": "gettako.dev",
   "url": "https://gettako.dev",
   "available": true,
@@ -18,10 +19,21 @@
   "latest_release_at": "",
   "created_at": "",
   "pushed_at": "",
-  "updated_at": "2026-12-29",
+  "updated_at": "2026-12-30",
   "noted_stars": 0,
   "noted_forks": 0,
   "history": [
+    {
+      "date": "2026-12-30",
+      "changes": [
+        {
+          "field": "content",
+          "label": "Isi halaman",
+          "from": "",
+          "to": "berubah"
+        }
+      ]
+    },
     {
       "date": "2026-12-29",
       "changes": [

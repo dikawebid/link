@@ -33,14 +33,32 @@
   "stars": 242,
   "forks": 3,
   "open_issues": 5,
-  "latest_release": "v4.1.0",
-  "latest_release_at": "2026-12-29",
+  "latest_release": "v4.1.1",
+  "latest_release_at": "2026-12-30",
   "created_at": "2026-10-23",
-  "pushed_at": "2026-12-29",
-  "updated_at": "2026-12-29",
+  "pushed_at": "2026-12-30",
+  "updated_at": "2026-12-30",
   "noted_stars": 233,
   "noted_forks": 3,
   "history": [
+    {
+      "date": "2026-12-30",
+      "changes": [
+        {
+          "field": "latest_release",
+          "label": "Rilis",
+          "from": "v4.1.0",
+          "to": "v4.1.1"
+        },
+        {
+          "field": "pushed_at",
+          "label": "Push terakhir",
+          "from": "2026-12-29",
+          "to": "2026-12-30",
+          "minor": true
+        }
+      ]
+    },
     {
       "date": "2026-12-29",
       "changes": [
