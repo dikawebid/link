@@ -9,17 +9,28 @@
   "license": "Other",
   "topics": [],
   "archived": false,
-  "stars": 20,
+  "stars": 21,
   "forks": 4,
   "open_issues": 0,
   "latest_release": "v0.0.1",
   "latest_release_at": "2026-12-21",
   "created_at": "2026-12-20",
   "pushed_at": "2026-12-21",
-  "updated_at": "2026-12-30",
-  "noted_stars": 20,
+  "updated_at": "2026-12-31",
+  "noted_stars": 21,
   "noted_forks": 4,
   "history": [
+    {
+      "date": "2026-12-31",
+      "changes": [
+        {
+          "field": "stars",
+          "label": "Stars",
+          "from": "20",
+          "to": "21"
+        }
+      ]
+    },
     {
       "date": "2026-12-30",
       "changes": [

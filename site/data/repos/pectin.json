@@ -14,17 +14,50 @@
     "tinkering"
   ],
   "archived": false,
-  "stars": 2719,
-  "forks": 174,
-  "open_issues": 27,
+  "stars": 2762,
+  "forks": 180,
+  "open_issues": 12,
   "latest_release": "",
   "latest_release_at": "",
   "created_at": "2026-12-16",
-  "pushed_at": "2026-12-30",
-  "updated_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
+  "updated_at": "2026-12-31",
   "noted_stars": 2719,
   "noted_forks": 174,
   "history": [
+    {
+      "date": "2026-12-31",
+      "changes": [
+        {
+          "field": "stars",
+          "label": "Stars",
+          "from": "2.719",
+          "to": "2.762",
+          "minor": true
+        },
+        {
+          "field": "forks",
+          "label": "Forks",
+          "from": "174",
+          "to": "180",
+          "minor": true
+        },
+        {
+          "field": "open_issues",
+          "label": "Issue terbuka",
+          "from": "27",
+          "to": "12",
+          "minor": true
+        },
+        {
+          "field": "pushed_at",
+          "label": "Push terakhir",
+          "from": "2026-12-30",
+          "to": "2026-12-31",
+          "minor": true
+        }
+      ]
+    },
     {
       "date": "2026-12-30",
       "changes": [

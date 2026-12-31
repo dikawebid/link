@@ -1,12 +1,12 @@
 {
   "source": "web",
-  "title": "Tako: deploy to all your servers from one console",
-  "content_hash": "b5c060ff2c554e78",
-  "content_changed_at": "2026-12-30",
+  "title": "Tako: self-hosted deploy platform for multiple servers",
+  "content_hash": "2f469b2a471955d4",
+  "content_changed_at": "2026-12-31",
   "full_name": "gettako.dev",
   "url": "https://gettako.dev",
   "available": true,
-  "description": "Tako is a self-hosted deploy platform. Push to GitHub, and Tako builds your app on your own server, checks its health and serves it over HTTPS. Free and open source.",
+  "description": "Deploy from GitHub to all your servers from one console. Tako is free, open source and self-hosted, a light alternative to Coolify and Dokploy.",
   "homepage": "",
   "language": "",
   "license": "",
@@ -19,10 +19,33 @@
   "latest_release_at": "",
   "created_at": "",
   "pushed_at": "",
-  "updated_at": "2026-12-30",
+  "updated_at": "2026-12-31",
   "noted_stars": 0,
   "noted_forks": 0,
   "history": [
+    {
+      "date": "2026-12-31",
+      "changes": [
+        {
+          "field": "title",
+          "label": "Judul halaman",
+          "from": "Tako: deploy to all your servers from one console",
+          "to": "Tako: self-hosted deploy platform for multiple servers"
+        },
+        {
+          "field": "content",
+          "label": "Isi halaman",
+          "from": "",
+          "to": "berubah"
+        },
+        {
+          "field": "description",
+          "label": "Deskripsi",
+          "from": "Tako is a self-hosted deploy platform. Push to GitHub, and Tako builds your app on your own server, checks its health and serves it over HTTPS. Free and open source.",
+          "to": "Deploy from GitHub to all your servers from one console. Tako is free, open source and self-hosted, a light alternative to Coolify and Dokploy."
+        }
+      ]
+    },
     {
       "date": "2026-12-30",
       "changes": [

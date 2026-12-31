@@ -20,20 +20,46 @@
     "webassembly"
   ],
   "archived": false,
-  "stars": 3664,
-  "forks": 407,
-  "open_issues": 70,
+  "stars": 4357,
+  "forks": 477,
+  "open_issues": 101,
   "latest_release": "v0.11.5",
   "latest_release_at": "2026-12-29",
   "created_at": "2026-12-28",
-  "pushed_at": "2026-12-30",
+  "pushed_at": "2026-12-31",
   "updated_at": "2026-12-31",
-  "noted_stars": 3664,
-  "noted_forks": 407,
+  "noted_stars": 4357,
+  "noted_forks": 477,
   "history": [
     {
       "date": "2026-12-31",
       "changes": [
+        {
+          "field": "stars",
+          "label": "Stars",
+          "from": "3.664",
+          "to": "4.357"
+        },
+        {
+          "field": "forks",
+          "label": "Forks",
+          "from": "407",
+          "to": "477"
+        },
+        {
+          "field": "open_issues",
+          "label": "Issue terbuka",
+          "from": "70",
+          "to": "101",
+          "minor": true
+        },
+        {
+          "field": "pushed_at",
+          "label": "Push terakhir",
+          "from": "2026-12-30",
+          "to": "2026-12-31",
+          "minor": true
+        },
         {
           "field": "created",
           "label": "Review ditulis",
