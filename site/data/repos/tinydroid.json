@@ -1,0 +1,46 @@
+{
+  "source": "github",
+  "full_name": "zhinea/tinydroid",
+  "url": "https://github.com/zhinea/tinydroid",
+  "available": true,
+  "description": "An entire Android emulator in 50 MB of RAM. Runs Android 11 apps in one process, without a virtual machine, on Windows, Linux and in the browser.",
+  "homepage": "https://tinydroid.biome.id",
+  "language": "Rust",
+  "license": "Other",
+  "topics": [
+    "adb",
+    "android",
+    "android-emulator",
+    "arm64",
+    "emulator",
+    "jit",
+    "lightweight",
+    "low-memory",
+    "rust",
+    "webassembly"
+  ],
+  "archived": false,
+  "stars": 3664,
+  "forks": 407,
+  "open_issues": 70,
+  "latest_release": "v0.11.5",
+  "latest_release_at": "2026-12-29",
+  "created_at": "2026-12-28",
+  "pushed_at": "2026-12-30",
+  "updated_at": "2026-12-31",
+  "noted_stars": 3664,
+  "noted_forks": 407,
+  "history": [
+    {
+      "date": "2026-12-31",
+      "changes": [
+        {
+          "field": "created",
+          "label": "Review ditulis",
+          "from": "",
+          "to": "deepseek-v4-pro"
+        }
+      ]
+    }
+  ]
+}
