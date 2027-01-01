@@ -22,17 +22,48 @@
     "webgl"
   ],
   "archived": false,
-  "stars": 35,
-  "forks": 3,
-  "open_issues": 6,
+  "stars": 38,
+  "forks": 4,
+  "open_issues": 2,
   "latest_release": "",
   "latest_release_at": "",
   "created_at": "2026-12-25",
-  "pushed_at": "2026-12-31",
-  "updated_at": "2026-12-31",
-  "noted_stars": 35,
-  "noted_forks": 3,
+  "pushed_at": "2027-01-01",
+  "updated_at": "2027-01-01",
+  "noted_stars": 38,
+  "noted_forks": 4,
   "history": [
+    {
+      "date": "2027-01-01",
+      "changes": [
+        {
+          "field": "stars",
+          "label": "Stars",
+          "from": "35",
+          "to": "38"
+        },
+        {
+          "field": "forks",
+          "label": "Forks",
+          "from": "3",
+          "to": "4"
+        },
+        {
+          "field": "open_issues",
+          "label": "Issue terbuka",
+          "from": "6",
+          "to": "2",
+          "minor": true
+        },
+        {
+          "field": "pushed_at",
+          "label": "Push terakhir",
+          "from": "2026-12-31",
+          "to": "2027-01-01",
+          "minor": true
+        }
+      ]
+    },
     {
       "date": "2026-12-31",
       "changes": [

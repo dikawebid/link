@@ -9,17 +9,41 @@
   "license": "Other",
   "topics": [],
   "archived": false,
-  "stars": 63,
-  "forks": 13,
+  "stars": 102,
+  "forks": 20,
   "open_issues": 0,
   "latest_release": "",
   "latest_release_at": "",
   "created_at": "2026-12-27",
-  "pushed_at": "2026-12-31",
-  "updated_at": "2026-12-31",
-  "noted_stars": 63,
-  "noted_forks": 13,
+  "pushed_at": "2027-01-01",
+  "updated_at": "2027-01-01",
+  "noted_stars": 102,
+  "noted_forks": 20,
   "history": [
+    {
+      "date": "2027-01-01",
+      "changes": [
+        {
+          "field": "stars",
+          "label": "Stars",
+          "from": "63",
+          "to": "102"
+        },
+        {
+          "field": "forks",
+          "label": "Forks",
+          "from": "13",
+          "to": "20"
+        },
+        {
+          "field": "pushed_at",
+          "label": "Push terakhir",
+          "from": "2026-12-31",
+          "to": "2027-01-01",
+          "minor": true
+        }
+      ]
+    },
     {
       "date": "2026-12-31",
       "changes": [

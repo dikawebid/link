@@ -1,8 +1,8 @@
 {
   "source": "web",
   "title": "Main Game Gratis Online di Browser · Taploka",
-  "content_hash": "f8e268b7373dcb23",
-  "content_changed_at": "2026-12-31",
+  "content_hash": "407c16e8c674884e",
+  "content_changed_at": "2027-01-01",
   "full_name": "taploka.io",
   "url": "https://taploka.io",
   "available": true,
@@ -19,10 +19,21 @@
   "latest_release_at": "",
   "created_at": "",
   "pushed_at": "",
-  "updated_at": "2026-12-31",
+  "updated_at": "2027-01-01",
   "noted_stars": 0,
   "noted_forks": 0,
   "history": [
+    {
+      "date": "2027-01-01",
+      "changes": [
+        {
+          "field": "content",
+          "label": "Isi halaman",
+          "from": "",
+          "to": "berubah"
+        }
+      ]
+    },
     {
       "date": "2026-12-31",
       "changes": [
